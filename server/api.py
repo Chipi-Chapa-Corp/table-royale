@@ -88,13 +88,22 @@ FIGHTER_NAME = dict(ALL_FIGHTERS)
 FIGHTER_IDS = [fid for fid, _ in ALL_FIGHTERS]
 FIGHTER_SET = set(FIGHTER_IDS)
 
-DNA_DIM = 8
+DNA_DIM = 6
+DNA_BUDGET = 2.5
 MAX_UNITS_PER_FIGHTER = 3
+DNA_AXES = [
+    {"key": "front_legs", "label": "Front Legs"},
+    {"key": "rear_legs", "label": "Rear Legs"},
+    {"key": "hinges", "label": "Hinges"},
+    {"key": "spin", "label": "Spin"},
+    {"key": "drive", "label": "Drive"},
+    {"key": "air", "label": "Air"},
+]
 LAB_FIGHTERS = [
-    {"id": "gothic_cabinet", "name": "Gothic Cabinet", "mass": "21.4 kg"},
-    {"id": "wheelchair", "name": "Wheelchair", "mass": "10.6 kg"},
-    {"id": "step_ladder", "name": "Step Ladder", "mass": "8.3 kg"},
-    {"id": "electric_stove", "name": "Electric Stove", "mass": "25.5 kg"},
+    {"id": "gothic_cabinet", "name": "Gothic Cabinet", "mass": "21.4 kg", "hinges_label": "Doors"},
+    {"id": "wheelchair", "name": "Wheelchair", "mass": "10.6 kg", "hinges_label": "Wheels"},
+    {"id": "step_ladder", "name": "Step Ladder", "mass": "8.3 kg", "hinges_label": "Back Frame"},
+    {"id": "electric_stove", "name": "Electric Stove", "mass": "25.5 kg", "hinges_label": "Oven & Racks"},
 ]
 LAB_FIGHTER_MAP = {f["id"]: f for f in LAB_FIGHTERS}
 LAB_FIGHTER_IDS = [f["id"] for f in LAB_FIGHTERS]
@@ -108,17 +117,44 @@ def clamp_dna(vals) -> list[float]:
             try:
                 v = float(vals[i])
                 if v == v:
-                    out[i] = round(max(-1.0, min(1.0, v)), 3)
+                    out[i] = max(-1.0, min(1.0, v))
             except (TypeError, ValueError):
                 pass
+    l1 = sum(abs(v) for v in out)
+    if l1 > DNA_BUDGET:
+        scale = DNA_BUDGET / l1
+        out = [v * scale for v in out]
+    out = [round(v, 2) for v in out]
+    overshoot = round(sum(abs(v) for v in out) - DNA_BUDGET, 4)
+    if overshoot > 0:
+        idx = max(range(DNA_DIM), key=lambda k: abs(out[k]))
+        sign = 1.0 if out[idx] >= 0 else -1.0
+        out[idx] = round(sign * max(0.0, abs(out[idx]) - overshoot), 2)
     return out
+
+
+def sample_budgeted_dna() -> list[float]:
+    out = [0.0] * DNA_DIM
+    count = 2 if secrets.randbelow(100) < 55 else 3
+    idxs = list(range(DNA_DIM))
+    for i in range(DNA_DIM - 1, 0, -1):
+        j = secrets.randbelow(i + 1)
+        idxs[i], idxs[j] = idxs[j], idxs[i]
+    rem = DNA_BUDGET
+    for k in idxs[:count]:
+        if rem <= 0.05:
+            break
+        mag = min(1.0, rem, 0.4 + 0.6 * (secrets.randbelow(1001) / 1000.0))
+        out[k] = mag if secrets.randbelow(2) == 0 else -mag
+        rem -= mag
+    return clamp_dna(out)
 
 
 def encode_dna_code(fighter_id: str, dna: list[float]) -> str:
     idx = LAB_FIGHTER_IDS.index(fighter_id) if fighter_id in LAB_FIGHTER_IDS else 0
-    raw = bytes([idx] + [int(round((max(-1.0, min(1.0, v)) + 1.0) * 127.5)) for v in dna])
+    raw = bytes([idx] + [int(round((max(-1.0, min(1.0, v)) + 1.0) * 127.5)) for v in dna[:DNA_DIM]])
     hx = raw.hex().upper()
-    return f"DNA-{hx[0:2]}-{hx[2:6]}-{hx[6:10]}-{hx[10:14]}-{hx[14:18]}"
+    return f"DNA-{hx[0:2]}-{hx[2:6]}-{hx[6:10]}-{hx[10:14]}"
 
 DB_LOCK = threading.Lock()
 RATE_LOCK = threading.Lock()
@@ -2091,14 +2127,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def lab_unit_dict(self, r: sqlite3.Row) -> dict:
         fid = str(r["fighter_id"])
-        meta = LAB_FIGHTER_MAP.get(fid, {"id": fid, "name": FIGHTER_NAME.get(fid, fid), "mass": ""})
+        meta = LAB_FIGHTER_MAP.get(fid, {"id": fid, "name": FIGHTER_NAME.get(fid, fid), "mass": "", "hinges_label": "Hinges"})
+        dna = clamp_dna(json.loads(r["dna_json"]))
         return {
             "id": int(r["id"]),
             "fighter_id": fid,
             "fighter": meta,
             "name": str(r["name"]),
-            "dna": json.loads(r["dna_json"]),
-            "dna_code": str(r["dna_code"]),
+            "dna": dna,
+            "dna_code": encode_dna_code(fid, dna),
             "current_streak": int(r["current_streak"]),
             "best_streak": int(r["best_streak"]),
             "created_at": int(r["created_at"]),
@@ -2128,6 +2165,9 @@ class Handler(BaseHTTPRequestHandler):
             {
                 "user": self.user_public_dict(u),
                 "catalog": LAB_FIGHTERS,
+                "dna_dim": DNA_DIM,
+                "dna_budget": DNA_BUDGET,
+                "dna_axes": DNA_AXES,
                 "max_per_fighter": MAX_UNITS_PER_FIGHTER,
                 "counts": counts,
                 "units": [self.lab_unit_dict(r) for r in rows],
@@ -2258,7 +2298,7 @@ class Handler(BaseHTTPRequestHandler):
         unit_fid = str(row["fighter_id"])
         unit_dna = clamp_dna(json.loads(row["dna_json"]))
         opp_fid = secrets.choice(LAB_FIGHTER_IDS)
-        opp_dna = [round(secrets.randbelow(2001) / 1000.0 - 1.0, 2) for _ in range(DNA_DIM)]
+        opp_dna = sample_budgeted_dna()
         opp_dna_code = encode_dna_code(opp_fid, opp_dna)
         seed = secrets.randbits(63)
 

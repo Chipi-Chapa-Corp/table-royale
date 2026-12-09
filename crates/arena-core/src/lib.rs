@@ -8,7 +8,7 @@ pub use match_state::{
     ArenaSnapshot, CombatEvent, FighterTelemetry, MatchConfig, MatchResult, PartTransform,
     SparkEvent, WinReason,
 };
-pub use policy::{DNA_DIM, HIDDEN_DIM, PolicyWeights, scripted_brawler_action};
+pub use policy::{DNA_BUDGET, DNA_DIM, HIDDEN_DIM, PolicyWeights, scripted_brawler_action};
 pub use replay::{MatchReplay, ReplayFrame, ReplayHeader, ReplayPartMeta};
 pub use rig::{
     ACTION_DIM, BuiltinRoster, ColliderShape, FighterRig, JointKind, JointSpec, MAX_JOINTS,

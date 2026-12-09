@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use arena_core::{
-    ACTION_DIM, ACTION_DT, ArenaSim, BuiltinRoster, DNA_DIM, HIDDEN_DIM, MatchConfig, OBS_DIM,
-    PolicyWeights, WinReason, scripted_brawler_action,
+    ACTION_DIM, ACTION_DT, ArenaSim, BuiltinRoster, DNA_BUDGET, DNA_DIM, HIDDEN_DIM, MatchConfig,
+    OBS_DIM, PolicyWeights, WinReason, scripted_brawler_action,
 };
 use burn::backend::wgpu::{WgpuBackend, WgpuDevice};
 use burn::backend::{Device as BackendDevice, DeviceId};
@@ -20,11 +20,12 @@ use rayon::prelude::*;
 
 const CRITIC_OBS_DIM: usize = (OBS_DIM + DNA_DIM) * 2 + BEH_DIM;
 const CRITIC_HIDDEN_DIM: usize = 256;
-const KIN_DIM: usize = 15;
-const BEH_DIM: usize = KIN_DIM;
+const MECH_DIM: usize = DNA_DIM;
+const BEH_DIM: usize = MECH_DIM;
 const FILM_SCALE: f32 = 1.15;
 const LOG_STD_MIN: f32 = -2.2;
 const LOG_STD_MAX: f32 = -0.25;
+const AXIS_NAMES: [&str; DNA_DIM] = ["FrontLegs", "RearLegs", "Hinges", "Spin", "Drive", "Air"];
 
 #[derive(Module, Debug)]
 struct DnaTrunk {
@@ -156,226 +157,112 @@ impl DnaCritic {
     }
 }
 
-struct EigenBehaviorBasis {
-    mean: [f32; KIN_DIM],
-    inv_std: [f32; KIN_DIM],
-    // 8 orthonormal eigenvectors of standardized 15D combat kinematics (100% unsupervised PCA)
-    vecs: [[f32; KIN_DIM]; DNA_DIM],
-    inv_sqrt_eig: [f32; DNA_DIM],
-    eigvals: [f32; DNA_DIM],
+struct MechanicBasis {
+    mean: Vec<[f32; MECH_DIM]>,
+    inv_std: Vec<[f32; MECH_DIM]>,
 }
 
-impl EigenBehaviorBasis {
-    fn discover(fighters: &[String], base_policy: Option<&PolicyWeights>) -> Self {
+impl MechanicBasis {
+    fn calibrate(fighters: &[String], base_policy: Option<&PolicyWeights>) -> Self {
         let roster = BuiltinRoster::load();
-        let samples: Vec<[f32; KIN_DIM]> = (0..120u64)
+        let nf = fighters.len();
+        let samples_per_fighter: Vec<Vec<[f32; MECH_DIM]>> = (0..nf)
             .into_par_iter()
-            .flat_map(|ep| {
-                let mut rng = ChaCha8Rng::seed_from_u64(900_001 + ep * 131);
-                let f0 = &fighters[(ep as usize) % fighters.len()];
-                let f1 = &fighters[((ep as usize) / fighters.len() + 1) % fighters.len()];
-                let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 80_000 + ep);
-                cfg.record_events = false;
-                let mut sim =
-                    ArenaSim::new(cfg, [roster.by_id(f0).clone(), roster.by_id(f1).clone()]);
-                let mut obs = sim.observations();
-                let mut ema = [extract_macro_kin(&obs[0]), extract_macro_kin(&obs[1])];
-                let mut local = Vec::with_capacity(280);
-                for step in 0..220 {
-                    let act_for = |o: &[f32; OBS_DIM], r: &mut ChaCha8Rng| -> [f32; ACTION_DIM] {
-                        if let Some(p) = base_policy {
-                            let m = p.forward_mean(o);
-                            let mut a = [0.0f32; ACTION_DIM];
-                            for k in 0..ACTION_DIM {
-                                a[k] = (m[k] + (r.random::<f32>() * 2.0 - 1.0) * 0.75).clamp(-1.0, 1.0);
+            .map(|f_idx| {
+                let mut local = Vec::with_capacity(6000);
+                for ep in 0..36u64 {
+                    let mut rng = ChaCha8Rng::seed_from_u64(900_001 + (f_idx as u64) * 10_007 + ep * 131);
+                    let f0 = &fighters[f_idx];
+                    let f1 = &fighters[(f_idx + 1 + (ep as usize % nf.max(1))) % nf];
+                    let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 80_000 + ep * 17 + f_idx as u64);
+                    cfg.record_events = false;
+                    let mut sim = ArenaSim::new(cfg, [roster.by_id(f0).clone(), roster.by_id(f1).clone()]);
+                    let mut obs = sim.observations();
+                    let mut prev_a0 = [0.0f32; ACTION_DIM];
+                    let mut ema = extract_mechanics(&obs[0], &obs[0], &prev_a0, &prev_a0);
+                    for step in 0..220 {
+                        let act_for = |o: &[f32; OBS_DIM], r: &mut ChaCha8Rng| -> [f32; ACTION_DIM] {
+                            if let Some(p) = base_policy {
+                                let m = p.forward_mean(o);
+                                let mut a = [0.0f32; ACTION_DIM];
+                                for k in 0..ACTION_DIM {
+                                    a[k] = (m[k] + (r.random::<f32>() * 2.0 - 1.0) * 0.65).clamp(-1.0, 1.0);
+                                }
+                                a
+                            } else {
+                                let mut a = [0.0f32; ACTION_DIM];
+                                for v in &mut a {
+                                    *v = r.random::<f32>() * 2.0 - 1.0;
+                                }
+                                a
                             }
-                            a
-                        } else {
-                            let mut a = [0.0f32; ACTION_DIM];
-                            for v in &mut a {
-                                *v = r.random::<f32>() * 2.0 - 1.0;
-                            }
-                            a
+                        };
+                        let a0 = act_for(&obs[0], &mut rng);
+                        let a1 = act_for(&obs[1], &mut rng);
+                        let out = sim.step([a0, a1]);
+                        let m0 = extract_mechanics(&obs[0], &out.obs[0], &a0, &prev_a0);
+                        prev_a0 = a0;
+                        for j in 0..MECH_DIM {
+                            ema[j] = ema[j] * 0.75 + m0[j] * 0.25;
                         }
-                    };
-                    let a0 = act_for(&obs[0], &mut rng);
-                    let a1 = act_for(&obs[1], &mut rng);
-                    let out = sim.step([a0, a1]);
-                    for s in 0..2 {
-                        let k = extract_macro_kin(&out.obs[s]);
-                        for j in 0..KIN_DIM {
-                            ema[s][j] = ema[s][j] * 0.90 + k[j] * 0.10;
+                        if step >= 10 {
+                            local.push(ema);
                         }
-                        if step >= 12 {
-                            local.push(ema[s]);
+                        obs = out.obs;
+                        if out.done {
+                            break;
                         }
-                    }
-                    obs = out.obs;
-                    if out.done {
-                        break;
                     }
                 }
                 local
             })
             .collect();
 
-        let n = samples.len().max(1) as f64;
-        let mut mean = [0.0f64; KIN_DIM];
-        for s in &samples {
-            for j in 0..KIN_DIM {
-                mean[j] += s[j] as f64;
-            }
-        }
-        for j in 0..KIN_DIM {
-            mean[j] /= n;
-        }
-        let mut var = [0.0f64; KIN_DIM];
-        for s in &samples {
-            for j in 0..KIN_DIM {
-                let d = s[j] as f64 - mean[j];
-                var[j] += d * d;
-            }
-        }
-        let mut inv_std = [1.0f64; KIN_DIM];
-        for j in 0..KIN_DIM {
-            inv_std[j] = 1.0 / (var[j] / n).sqrt().max(1e-3);
-        }
+        let mut mean = vec![[0.0f32; MECH_DIM]; nf];
+        let mut inv_std = vec![[1.0f32; MECH_DIM]; nf];
 
-        // Exact symmetric correlation matrix C[KIN_DIM x KIN_DIM]
-        let mut cov = [[0.0f64; KIN_DIM]; KIN_DIM];
-        for s in &samples {
-            let mut z = [0.0f64; KIN_DIM];
-            for j in 0..KIN_DIM {
-                z[j] = (s[j] as f64 - mean[j]) * inv_std[j];
-            }
-            for r in 0..KIN_DIM {
-                for c in r..KIN_DIM {
-                    cov[r][c] += z[r] * z[c];
+        println!("Calibrated 6 per-fighter body-mechanic axes:");
+        for (fi, samples) in samples_per_fighter.iter().enumerate() {
+            let n = samples.len().max(1) as f64;
+            let mut m = [0.0f64; MECH_DIM];
+            for s in samples {
+                for j in 0..MECH_DIM {
+                    m[j] += s[j] as f64;
                 }
             }
-        }
-        for r in 0..KIN_DIM {
-            for c in r..KIN_DIM {
-                cov[r][c] /= n;
-                cov[c][r] = cov[r][c];
+            for j in 0..MECH_DIM {
+                m[j] /= n;
             }
-        }
-
-        // Exact Jacobi eigendecomposition of symmetric KIN_DIM x KIN_DIM matrix
-        let mut v = [[0.0f64; KIN_DIM]; KIN_DIM];
-        for i in 0..KIN_DIM {
-            v[i][i] = 1.0;
-        }
-        for _ in 0..120 {
-            let mut p = 0;
-            let mut q = 1;
-            let mut max_off = 0.0f64;
-            for r in 0..KIN_DIM {
-                for c in (r + 1)..KIN_DIM {
-                    let a = cov[r][c].abs();
-                    if a > max_off {
-                        max_off = a;
-                        p = r;
-                        q = c;
-                    }
+            let mut v = [0.0f64; MECH_DIM];
+            for s in samples {
+                for j in 0..MECH_DIM {
+                    let d = s[j] as f64 - m[j];
+                    v[j] += d * d;
                 }
             }
-            if max_off < 1e-10 {
-                break;
+            for j in 0..MECH_DIM {
+                mean[fi][j] = m[j] as f32;
+                let std = (v[j] / n).sqrt().max(0.025);
+                inv_std[fi][j] = (1.0 / std) as f32;
             }
-            let app = cov[p][p];
-            let aqq = cov[q][q];
-            let apq = cov[p][q];
-            let tau = (aqq - app) / (2.0 * apq);
-            let t = if tau >= 0.0 {
-                1.0 / (tau + (1.0 + tau * tau).sqrt())
-            } else {
-                -1.0 / (-tau + (1.0 + tau * tau).sqrt())
-            };
-            let c = 1.0 / (1.0 + t * t).sqrt();
-            let s = t * c;
-            for i in 0..KIN_DIM {
-                if i != p && i != q {
-                    let aip = cov[i][p];
-                    let aiq = cov[i][q];
-                    cov[i][p] = c * aip - s * aiq;
-                    cov[p][i] = cov[i][p];
-                    cov[i][q] = s * aip + c * aiq;
-                    cov[q][i] = cov[i][q];
-                }
-            }
-            cov[p][p] = c * c * app - 2.0 * s * c * apq + s * s * aqq;
-            cov[q][q] = s * s * app + 2.0 * s * c * apq + c * c * aqq;
-            cov[p][q] = 0.0;
-            cov[q][p] = 0.0;
-            for i in 0..KIN_DIM {
-                let vip = v[i][p];
-                let viq = v[i][q];
-                v[i][p] = c * vip - s * viq;
-                v[i][q] = s * vip + c * viq;
-            }
-        }
-
-        let mut order: Vec<usize> = (0..KIN_DIM).collect();
-        order.sort_by(|&a, &b| cov[b][b].partial_cmp(&cov[a][a]).unwrap());
-
-        let mut vecs = [[0.0f32; KIN_DIM]; DNA_DIM];
-        let mut inv_sqrt_eig = [1.0f32; DNA_DIM];
-        let mut eigvals = [0.0f32; DNA_DIM];
-        for k in 0..DNA_DIM {
-            let col = order[k];
-            let ev = cov[col][col].max(0.05);
-            eigvals[k] = ev as f32;
-            inv_sqrt_eig[k] = (1.0 / ev.sqrt()) as f32;
-            for r in 0..KIN_DIM {
-                vecs[k][r] = v[r][col] as f32;
-            }
-        }
-
-        let mut mean_f = [0.0f32; KIN_DIM];
-        let mut inv_std_f = [1.0f32; KIN_DIM];
-        for j in 0..KIN_DIM {
-            mean_f[j] = mean[j] as f32;
-            inv_std_f[j] = inv_std[j] as f32;
-        }
-        println!(
-            "Discovered 8 unsupervised PCA eigen-behaviors from {} combat frames | eigvals={:.2?}",
-            samples.len(),
-            eigvals
-        );
-        let names = ["fwd","|fwd|","lat","|vy|","yaw","|yaw|","tumb","leanZ","leanX","air","dist","face","flank","ctr","whip"];
-        for k in 0..DNA_DIM {
-            let mut pairs: Vec<(usize, f32)> = (0..KIN_DIM).map(|j| (j, vecs[k][j])).collect();
-            pairs.sort_by(|a, b| b.1.abs().partial_cmp(&a.1.abs()).unwrap());
             println!(
-                "  PC{} (ev={:.2}): {}={:+.2}, {}={:+.2}, {}={:+.2}",
-                k + 1, eigvals[k],
-                names[pairs[0].0], pairs[0].1,
-                names[pairs[1].0], pairs[1].1,
-                names[pairs[2].0], pairs[2].1,
+                "  {:15} | mean=[{:.2},{:.2},{:.2},{:.2},{:+.2},{:.2}] std=[{:.2},{:.2},{:.2},{:.2},{:.2},{:.2}]",
+                fighters[fi],
+                mean[fi][0], mean[fi][1], mean[fi][2], mean[fi][3], mean[fi][4], mean[fi][5],
+                1.0 / inv_std[fi][0], 1.0 / inv_std[fi][1], 1.0 / inv_std[fi][2],
+                1.0 / inv_std[fi][3], 1.0 / inv_std[fi][4], 1.0 / inv_std[fi][5],
             );
         }
-        Self {
-            mean: mean_f,
-            inv_std: inv_std_f,
-            vecs,
-            inv_sqrt_eig,
-            eigvals,
-        }
+
+        Self { mean, inv_std }
     }
 
-    fn project(&self, ema: &[f32]) -> [f32; DNA_DIM] {
-        let mut norm = [0.0f32; KIN_DIM];
-        for j in 0..KIN_DIM {
-            norm[j] = ((ema[j] - self.mean[j]) * self.inv_std[j]).clamp(-4.0, 4.0);
-        }
+    fn normalize(&self, fighter_idx: usize, ema: &[f32]) -> [f32; DNA_DIM] {
+        let m = &self.mean[fighter_idx];
+        let is = &self.inv_std[fighter_idx];
         let mut u = [0.0f32; DNA_DIM];
         for k in 0..DNA_DIM {
-            let mut dot = 0.0f32;
-            for j in 0..KIN_DIM {
-                dot += self.vecs[k][j] * norm[j];
-            }
-            u[k] = (dot * self.inv_sqrt_eig[k]).clamp(-3.0, 3.0);
+            u[k] = ((ema[k] - m[k]) * is[k]).clamp(-2.8, 2.8);
         }
         u
     }
@@ -399,56 +286,100 @@ fn extract_bias(opt: &Option<Param<Tensor<1>>>, len: usize) -> Vec<f32> {
         .unwrap_or_else(|| vec![0.0; len])
 }
 
-fn extract_macro_kin(obs: &[f32; OBS_DIM]) -> [f32; KIN_DIM] {
-    let rx = obs[14];
-    let rz = obs[16];
-    let dist = (rx * rx + rz * rz).sqrt().max(1e-4);
-    let grounded = (obs[40] + obs[41] + obs[42] + obs[43]) * 0.25;
-    let limb_whip = (obs[29] + obs[32] + obs[35] + obs[38]) * 0.25;
-    [
-        obs[6],                                // 0: forward/reverse speed
-        obs[6].abs(),                          // 1: total speed tempo
-        obs[4],                                // 2: lateral slide
-        obs[5].abs(),                          // 3: vertical bounce intensity
-        obs[8],                                // 4: yaw spin (CW vs CCW)
-        obs[8].abs(),                          // 5: total spin magnitude
-        (obs[7].abs() + obs[9].abs()) * 0.5,   // 6: tumble/slam angular energy
-        obs[3],                                // 7: forward/back pitch lean
-        obs[1],                                // 8: left/right roll lean
-        1.0 - grounded,                        // 9: airborne / hopping fraction
-        dist.min(2.0),                         // 10: combat spacing to opponent
-        rz / dist,                             // 11: facing alignment (head-on vs reverse)
-        rx / dist,                             // 12: flank direction (left vs right)
-        obs[10],                               // 13: ring center distance
-        limb_whip,                             // 14: moving-part whip speed
-    ]
+fn extract_mechanics(
+    prev_obs: &[f32; OBS_DIM],
+    out_obs: &[f32; OBS_DIM],
+    act: &[f32; ACTION_DIM],
+    prev_act: &[f32; ACTION_DIM],
+) -> [f32; MECH_DIM] {
+    let g0 = prev_obs[40];
+    let g1 = prev_obs[41];
+    let g2 = prev_obs[42];
+    let g3 = prev_obs[43];
+    let ng0 = out_obs[40];
+    let ng1 = out_obs[41];
+    let ng2 = out_obs[42];
+    let ng3 = out_obs[43];
+
+    let front_ground = 0.5 * (ng0 + ng1);
+    let rear_ground = 0.5 * (ng2 + ng3);
+    let grounded = 0.5 * (front_ground + rear_ground);
+    let upright = ((out_obs[2] - 0.60) * 2.5).clamp(0.0, 1.0);
+
+    let front_legs = 0.5 * (act[6].max(0.0) * g0 + act[7].max(0.0) * g1)
+        + 0.35 * upright * (1.0 - front_ground) * rear_ground;
+    let rear_legs = 0.5 * (act[8].max(0.0) * g2 + act[9].max(0.0) * g3)
+        + 0.35 * upright * (1.0 - rear_ground) * front_ground;
+
+    let mut hinge_sum = 0.0f32;
+    let mut motor_cnt = 0.0f32;
+    for m in 0..4 {
+        if out_obs[28 + m * 3 + 2] > 0.5 {
+            let delta = (act[m] - prev_act[m]).abs();
+            let mag = act[m].abs();
+            let speed = out_obs[28 + m * 3 + 1].min(2.0);
+            hinge_sum += 0.45 * delta + 0.40 * mag + 0.15 * speed;
+            motor_cnt += 1.0;
+        }
+    }
+    let hinges = if motor_cnt > 0.5 {
+        hinge_sum / motor_cnt
+    } else {
+        0.0
+    };
+
+    let spin = upright * (0.50 * out_obs[8].abs() + 0.50 * act[5].abs());
+    let drive = out_obs[6];
+    let all_legs_jump = 0.25
+        * (act[6].max(0.0) * g0
+            + act[7].max(0.0) * g1
+            + act[8].max(0.0) * g2
+            + act[9].max(0.0) * g3);
+    let upright_air = upright * (0.50 * (1.0 - grounded) + 0.50 * out_obs[5].abs());
+    let air = 0.60 * all_legs_jump + 0.40 * upright_air;
+
+    [front_legs, rear_legs, hinges, spin, drive, air]
 }
 
-fn compose_beh(_kin: &[f32; KIN_DIM], ema: &[f32; KIN_DIM]) -> [f32; BEH_DIM] {
-    *ema
+fn clamp_l1_budget(mut z: [f32; DNA_DIM]) -> [f32; DNA_DIM] {
+    let mut l1 = 0.0f32;
+    for v in &mut z {
+        *v = v.clamp(-1.0, 1.0);
+        l1 += v.abs();
+    }
+    if l1 > DNA_BUDGET {
+        let scale = DNA_BUDGET / l1;
+        for v in &mut z {
+            *v *= scale;
+        }
+    }
+    z
 }
 
 fn sample_dna(rng: &mut ChaCha8Rng) -> [f32; DNA_DIM] {
     let mut z = [0.0f32; DNA_DIM];
     let mode = rng.random::<f32>();
-    if mode < 0.58 {
-        // Pure 16-pole sampling (G1+, G1-, ..., G8+, G8-) for razor-sharp Softmax DIAYN separation
+    if mode < 0.40 {
         let k = rng.random_range(0..DNA_DIM);
         z[k] = if rng.random_bool(0.5) { 1.0 } else { -1.0 };
-    } else if mode < 0.80 {
-        // 2-gene combinations so hybrid builds blend cleanly
-        let k1 = rng.random_range(0..DNA_DIM);
-        let mut k2 = rng.random_range(0..DNA_DIM);
-        if k2 == k1 {
-            k2 = (k1 + 1) % DNA_DIM;
+    } else if mode < 0.78 {
+        let count = if rng.random_bool(0.55) { 2 } else { 3 };
+        let mut idxs: [usize; DNA_DIM] = [0, 1, 2, 3, 4, 5];
+        idxs.shuffle(rng);
+        let mut rem = DNA_BUDGET;
+        for &k in idxs.iter().take(count) {
+            if rem <= 0.05 {
+                break;
+            }
+            let mag = (0.4 + 0.6 * rng.random::<f32>()).min(rem).min(1.0);
+            z[k] = if rng.random_bool(0.5) { mag } else { -mag };
+            rem -= mag;
         }
-        z[k1] = if rng.random_bool(0.5) { 1.0 } else { -1.0 };
-        z[k2] = if rng.random_bool(0.5) { 1.0 } else { -1.0 };
-    } else {
-        // Continuous interior [-1, 1]^8
+    } else if mode < 0.92 {
         for v in &mut z {
             *v = rng.random::<f32>() * 2.0 - 1.0;
         }
+        z = clamp_l1_budget(z);
     }
     z
 }
@@ -489,9 +420,11 @@ enum OppMode {
 
 struct DnaWorker {
     sim: ArenaSim,
+    fighter_idx: [usize; 2],
     obs: [[f32; OBS_DIM]; 2],
+    prev_act: [[f32; ACTION_DIM]; 2],
     dna: [[f32; DNA_DIM]; 2],
-    beh_ema: [[f32; KIN_DIM]; 2],
+    beh_ema: [[f32; MECH_DIM]; 2],
     rng: ChaCha8Rng,
     dual: bool,
     opp_mode: OppMode,
@@ -513,6 +446,7 @@ struct DnaRolloutBatch {
     obs: Vec<f32>,
     dna: Vec<f32>,
     beh: Vec<f32>,
+    fighter_idx: Vec<usize>,
     critic_obs: Vec<f32>,
     actions: Vec<f32>,
     old_log_probs: Vec<f32>,
@@ -544,13 +478,20 @@ impl DnaVecEnv {
         for i in 0..num_envs {
             let dual = i < mirror_envs;
             let mut rng = ChaCha8Rng::seed_from_u64(seed.wrapping_add(i as u64 * 7919 + 3));
-            let (sim, opp_mode) = Self::make_sim(&roster, &allowed_ids, &mut rng, dual, &[], 1.0, i as u64 + 1);
+            let (sim, fighter_idx, opp_mode) =
+                Self::make_sim(&roster, &allowed_ids, &mut rng, dual, &[], 1.0, i as u64 + 1);
             let obs = sim.observations();
             let dna = [sample_dna(&mut rng), sample_dna(&mut rng)];
-            let beh_ema = [extract_macro_kin(&obs[0]), extract_macro_kin(&obs[1])];
+            let zero_a = [0.0f32; ACTION_DIM];
+            let beh_ema = [
+                extract_mechanics(&obs[0], &obs[0], &zero_a, &zero_a),
+                extract_mechanics(&obs[1], &obs[1], &zero_a, &zero_a),
+            ];
             workers.push(DnaWorker {
                 sim,
+                fighter_idx,
                 obs,
+                prev_act: [zero_a, zero_a],
                 dna,
                 beh_ema,
                 rng,
@@ -596,10 +537,12 @@ impl DnaVecEnv {
         pool_weights: &[f32],
         brawler_prob: f32,
         match_seed: u64,
-    ) -> (ArenaSim, OppMode) {
+    ) -> (ArenaSim, [usize; 2], OppMode) {
         let n = allowed_ids.len();
-        let id0 = allowed_ids[rng.random_range(0..n)].clone();
-        let id1 = allowed_ids[rng.random_range(0..n)].clone();
+        let fi0 = rng.random_range(0..n);
+        let fi1 = rng.random_range(0..n);
+        let id0 = allowed_ids[fi0].clone();
+        let id1 = allowed_ids[fi1].clone();
         let opp_mode = if dual {
             OppMode::Mirror
         } else if !pool_weights.is_empty() && rng.random::<f32>() >= brawler_prob {
@@ -610,7 +553,7 @@ impl DnaVecEnv {
         let mut cfg = MatchConfig::new(id0.clone(), id1.clone(), match_seed);
         cfg.record_events = false;
         let sim = ArenaSim::new(cfg, [roster.by_id(&id0).clone(), roster.by_id(&id1).clone()]);
-        (sim, opp_mode)
+        (sim, [fi0, fi1], opp_mode)
     }
 
     fn collect(
@@ -633,6 +576,7 @@ impl DnaVecEnv {
             obs: Vec<f32>,
             dna: Vec<f32>,
             beh: Vec<f32>,
+            f_idx: Vec<usize>,
             c_obs: Vec<f32>,
             act: Vec<f32>,
             logp: Vec<f32>,
@@ -652,6 +596,7 @@ impl DnaVecEnv {
                 let mut obs_buf = Vec::with_capacity(horizon * s_cnt * OBS_DIM);
                 let mut dna_buf = Vec::with_capacity(horizon * s_cnt * DNA_DIM);
                 let mut beh_buf = Vec::with_capacity(horizon * s_cnt * BEH_DIM);
+                let mut f_idx_buf = Vec::with_capacity(horizon * s_cnt);
                 let mut c_obs_buf = Vec::with_capacity(horizon * s_cnt * CRITIC_OBS_DIM);
                 let mut act_buf = Vec::with_capacity(horizon * s_cnt * ACTION_DIM);
                 let mut logp_buf = Vec::with_capacity(horizon * s_cnt);
@@ -692,14 +637,15 @@ impl DnaVecEnv {
 
                     let prev_ema0 = w.beh_ema[0];
                     let prev_ema1 = w.beh_ema[1];
-                    let kin0 = extract_macro_kin(&out.obs[0]);
-                    for j in 0..KIN_DIM {
-                        w.beh_ema[0][j] = w.beh_ema[0][j] * 0.92 + kin0[j] * 0.08;
+                    let m0 = extract_mechanics(&obs0, &out.obs[0], &env_act0, &w.prev_act[0]);
+                    w.prev_act[0] = env_act0;
+                    for j in 0..MECH_DIM {
+                        w.beh_ema[0][j] = w.beh_ema[0][j] * 0.75 + m0[j] * 0.25;
                     }
-                    let beh0 = compose_beh(&kin0, &w.beh_ema[0]);
                     obs_buf.extend_from_slice(&obs0);
                     dna_buf.extend_from_slice(&dna0);
-                    beh_buf.extend_from_slice(&beh0);
+                    beh_buf.extend_from_slice(&w.beh_ema[0]);
+                    f_idx_buf.push(w.fighter_idx[0]);
                     c_obs_buf.extend_from_slice(&obs0);
                     c_obs_buf.extend_from_slice(&dna0);
                     c_obs_buf.extend_from_slice(&obs1);
@@ -712,14 +658,15 @@ impl DnaVecEnv {
 
                     if w.dual {
                         let raw1 = raw1_opt.expect("mirror raw1");
-                        let kin1 = extract_macro_kin(&out.obs[1]);
-                        for j in 0..KIN_DIM {
-                            w.beh_ema[1][j] = w.beh_ema[1][j] * 0.92 + kin1[j] * 0.08;
+                        let m1 = extract_mechanics(&obs1, &out.obs[1], &env_act1, &w.prev_act[1]);
+                        w.prev_act[1] = env_act1;
+                        for j in 0..MECH_DIM {
+                            w.beh_ema[1][j] = w.beh_ema[1][j] * 0.75 + m1[j] * 0.25;
                         }
-                        let beh1 = compose_beh(&kin1, &w.beh_ema[1]);
                         obs_buf.extend_from_slice(&obs1);
                         dna_buf.extend_from_slice(&dna1);
-                        beh_buf.extend_from_slice(&beh1);
+                        beh_buf.extend_from_slice(&w.beh_ema[1]);
+                        f_idx_buf.push(w.fighter_idx[1]);
                         c_obs_buf.extend_from_slice(&obs1);
                         c_obs_buf.extend_from_slice(&dna1);
                         c_obs_buf.extend_from_slice(&obs0);
@@ -755,7 +702,7 @@ impl DnaVecEnv {
                         let next_seed = base_seed
                             .wrapping_add(env_idx as u64 * 100_003)
                             .wrapping_add(resets * 997);
-                        let (sim, opp_mode) = Self::make_sim(
+                        let (sim, fighter_idx, opp_mode) = Self::make_sim(
                             roster,
                             allowed_ids,
                             &mut w.rng,
@@ -765,9 +712,15 @@ impl DnaVecEnv {
                             next_seed,
                         );
                         w.sim = sim;
+                        w.fighter_idx = fighter_idx;
                         w.obs = w.sim.observations();
                         w.dna = [sample_dna(&mut w.rng), sample_dna(&mut w.rng)];
-                        w.beh_ema = [extract_macro_kin(&w.obs[0]), extract_macro_kin(&w.obs[1])];
+                        let zero_a = [0.0f32; ACTION_DIM];
+                        w.prev_act = [zero_a, zero_a];
+                        w.beh_ema = [
+                            extract_mechanics(&w.obs[0], &w.obs[0], &zero_a, &zero_a),
+                            extract_mechanics(&w.obs[1], &w.obs[1], &zero_a, &zero_a),
+                        ];
                         w.opp_mode = opp_mode;
                         w.ep_reward = [0.0, 0.0];
                         w.step_in_ep = 0;
@@ -795,6 +748,7 @@ impl DnaVecEnv {
                     obs: obs_buf,
                     dna: dna_buf,
                     beh: beh_buf,
+                    f_idx: f_idx_buf,
                     c_obs: c_obs_buf,
                     act: act_buf,
                     logp: logp_buf,
@@ -811,6 +765,7 @@ impl DnaVecEnv {
         let mut obs = vec![0.0f32; total * OBS_DIM];
         let mut dna = vec![0.0f32; total * DNA_DIM];
         let mut beh = vec![0.0f32; total * BEH_DIM];
+        let mut fighter_idx = vec![0usize; total];
         let mut critic_obs = vec![0.0f32; total * CRITIC_OBS_DIM];
         let mut actions = vec![0.0f32; total * ACTION_DIM];
         let mut old_log_probs = vec![0.0f32; total];
@@ -833,6 +788,7 @@ impl DnaVecEnv {
                         .copy_from_slice(&local.dna[src * DNA_DIM..(src + 1) * DNA_DIM]);
                     beh[dst * BEH_DIM..(dst + 1) * BEH_DIM]
                         .copy_from_slice(&local.beh[src * BEH_DIM..(src + 1) * BEH_DIM]);
+                    fighter_idx[dst] = local.f_idx[src];
                     critic_obs[dst * CRITIC_OBS_DIM..(dst + 1) * CRITIC_OBS_DIM]
                         .copy_from_slice(&local.c_obs[src * CRITIC_OBS_DIM..(src + 1) * CRITIC_OBS_DIM]);
                     actions[dst * ACTION_DIM..(dst + 1) * ACTION_DIM]
@@ -852,6 +808,7 @@ impl DnaVecEnv {
             obs,
             dna,
             beh,
+            fighter_idx,
             critic_obs,
             actions,
             old_log_probs,
@@ -960,7 +917,7 @@ impl GpuDnaLearner {
     fn update(
         &mut self,
         batch: &DnaRolloutBatch,
-        basis: &EigenBehaviorBasis,
+        basis: &MechanicBasis,
         lr: f64,
         entropy_coef: f32,
         diayn_coef: f32,
@@ -969,7 +926,6 @@ impl GpuDnaLearner {
         let n_streams = batch.num_streams;
         let total = n_steps * n_streams;
 
-        // 1. Project every step's 3D Macro-EMA kinematics onto the 8 stationary orthonormal PCA eigen-behaviors
         let mut u_all = vec![0.0f32; total * DNA_DIM];
         let mut sum_z = [0.0f64; DNA_DIM];
         let mut sum_u = [0.0f64; DNA_DIM];
@@ -977,7 +933,7 @@ impl GpuDnaLearner {
         let mut sum_uu = [0.0f64; DNA_DIM];
         let mut sum_zu = [0.0f64; DNA_DIM];
         for i in 0..total {
-            let u = basis.project(&batch.beh[i * BEH_DIM..(i + 1) * BEH_DIM]);
+            let u = basis.normalize(batch.fighter_idx[i], &batch.beh[i * BEH_DIM..(i + 1) * BEH_DIM]);
             u_all[i * DNA_DIM..(i + 1) * DNA_DIM].copy_from_slice(&u);
             let z = &batch.dna[i * DNA_DIM..(i + 1) * DNA_DIM];
             for k in 0..DNA_DIM {
@@ -1005,11 +961,10 @@ impl GpuDnaLearner {
         }
         mean_corr /= DNA_DIM as f32;
 
-        // Per-gene inverse-correlation balance so all 8 eigen-genes develop strong visual punch
         let mut gene_w = [1.0f32; DNA_DIM];
         let mut w_sum = 0.0f32;
         for k in 0..DNA_DIM {
-            gene_w[k] = (1.10 - self.ema_gene_corr[k]).clamp(0.45, 1.55);
+            gene_w[k] = (1.15 - self.ema_gene_corr[k]).clamp(0.35, 2.0);
             w_sum += gene_w[k];
         }
         let w_scale = DNA_DIM as f32 / w_sum.max(1e-4);
@@ -1232,73 +1187,71 @@ fn pfsp_weights(stats: &[(f32, f32)]) -> Vec<f32> {
 
 fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
     let roster = BuiltinRoster::load();
-    println!("\n=== 8-GENE EMERGENT DIVERSITY EVALUATION (4 FIGHTERS) ===");
+    println!("\n=== 6-AXIS BODY-MECHANIC EVALUATION (4 FIGHTERS, L1 BUDGET <= {DNA_BUDGET}) ===");
     let mut rng = ChaCha8Rng::seed_from_u64(999_123);
 
-    // Measure REAL HUMAN-VISIBLE 3D MACRO BEHAVIOR SHIFTS (+1 vs -1 per gene on matched seeds)
-    println!("3D Macro Physics Shifts per Gene (+1 vs -1 on matched seeds):");
     let zero_dna = [0.0f32; DNA_DIM];
+    let measure = |z: &[f32; DNA_DIM]| -> [f32; MECH_DIM] {
+        let mut acc = [0.0f64; MECH_DIM];
+        let mut steps = 0u64;
+        for i in 0..16u64 {
+            let f0 = &fighters[(i as usize) % fighters.len()];
+            let f1 = &fighters[((i as usize) + 1) % fighters.len()];
+            let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 77_000 + i);
+            cfg.record_events = false;
+            let mut sim = ArenaSim::new(cfg, [roster.by_id(f0).clone(), roster.by_id(f1).clone()]);
+            let mut m_rng = ChaCha8Rng::seed_from_u64(77_000 + i);
+            let mut obs = sim.observations();
+            let mut prev_a0 = [0.0f32; ACTION_DIM];
+            for _ in 0..240 {
+                let a0 = policy.act_dna(&obs[0], z, &mut m_rng, 0.02);
+                let a1 = policy.act_dna(&obs[1], &zero_dna, &mut m_rng, 0.02);
+                let out = sim.step([a0, a1]);
+                let m0 = extract_mechanics(&obs[0], &out.obs[0], &a0, &prev_a0);
+                prev_a0 = a0;
+                for k in 0..MECH_DIM {
+                    acc[k] += m0[k] as f64;
+                }
+                steps += 1;
+                obs = out.obs;
+                if out.done {
+                    break;
+                }
+            }
+        }
+        let inv = 1.0 / steps.max(1) as f64;
+        let mut res = [0.0f32; MECH_DIM];
+        for k in 0..MECH_DIM {
+            res[k] = (acc[k] * inv) as f32;
+        }
+        res
+    };
+
+    let base = measure(&zero_dna);
+    println!("Per-axis causal response (-1.0 vs 0.0 vs +1.0 on matched seeds):");
     for k in 0..DNA_DIM {
         let mut zp = [0.0f32; DNA_DIM];
         let mut zm = [0.0f32; DNA_DIM];
         zp[k] = 1.0;
         zm[k] = -1.0;
-        let run_gene = |z: &[f32; DNA_DIM]| -> [f32; 7] {
-            // [fwd_spd, yaw_spin, air_frac, opp_dist, facing, flank, center_dist]
-            let mut acc = [0.0f64; 7];
-            let mut steps = 0u64;
-            for i in 0..12u64 {
-                let f0 = &fighters[(i as usize) % fighters.len()];
-                let f1 = &fighters[((i as usize) + 1) % fighters.len()];
-                let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 77_000 + i);
-                cfg.record_events = false;
-                let mut sim = ArenaSim::new(cfg, [roster.by_id(f0).clone(), roster.by_id(f1).clone()]);
-                let mut m_rng = ChaCha8Rng::seed_from_u64(77_000 + i);
-                let mut obs = sim.observations();
-                for _ in 0..240 {
-                    let a0 = policy.act_dna(&obs[0], z, &mut m_rng, 0.02);
-                    let a1 = policy.act_dna(&obs[1], &zero_dna, &mut m_rng, 0.02);
-                    let out = sim.step([a0, a1]);
-                    let k0 = extract_macro_kin(&out.obs[0]);
-                    acc[0] += k0[0] as f64;
-                    acc[1] += k0[4] as f64;
-                    acc[2] += k0[9] as f64;
-                    acc[3] += k0[10] as f64;
-                    acc[4] += k0[11] as f64;
-                    acc[5] += k0[12] as f64;
-                    acc[6] += k0[13] as f64;
-                    steps += 1;
-                    obs = out.obs;
-                    if out.done {
-                        break;
-                    }
-                }
-            }
-            let inv = 1.0 / steps.max(1) as f64;
-            [
-                (acc[0] * inv) as f32,
-                (acc[1] * inv) as f32,
-                (acc[2] * inv) as f32,
-                (acc[3] * inv) as f32,
-                (acc[4] * inv) as f32,
-                (acc[5] * inv) as f32,
-                (acc[6] * inv) as f32,
-            ]
-        };
-        let sp = run_gene(&zp);
-        let sm = run_gene(&zm);
+        let sp = measure(&zp);
+        let sm = measure(&zm);
         println!(
-            "  G{}: dFwd={:+.2} dYaw={:+.2} dAir={:+.2} dDist={:+.2} dFace={:+.2} dFlank={:+.2} dCtr={:+.2}",
-            k + 1,
-            sp[0] - sm[0],
-            sp[1] - sm[1],
-            sp[2] - sm[2],
-            sp[3] - sm[3],
-            sp[4] - sm[4],
-            sp[5] - sm[5],
-            sp[6] - sm[6],
+            "  {:10} | own: {:+.3} (-1) -> {:+.3} (0) -> {:+.3} (+1) | delta={:+.3}",
+            AXIS_NAMES[k],
+            sm[k],
+            base[k],
+            sp[k],
+            sp[k] - sm[k],
         );
     }
+
+    let combo = [0.0, 1.0, 1.0, -0.5, 0.0, 0.0];
+    let sc = measure(&combo);
+    println!(
+        "  Combo (RearLegs=+1, Hinges=+1, Spin=-0.5): Rear={:.3} (base {:.3}) | Hinges={:.3} (base {:.3}) | Spin={:.3} (base {:.3})",
+        sc[1], base[1], sc[2], base[2], sc[3], base[3],
+    );
 
     // Run 48 full physics matches across random DNA specimens on the 4 fighters
     let mut total_fights = 0u32;
@@ -1408,11 +1361,11 @@ fn main() {
         let raw = std::fs::read_to_string(p).expect("read --init-policy");
         PolicyWeights::from_json(&raw).expect("parse --init-policy")
     });
-    let basis = EigenBehaviorBasis::discover(&fighters, init_pol.as_ref());
+    let basis = MechanicBasis::calibrate(&fighters, init_pol.as_ref());
     let mut learner = GpuDnaLearner::new(4242, init_pol.as_ref());
     let mut env = DnaVecEnv::new(num_envs, 4242, fighters.clone());
     println!(
-        "Table Royale FiLM(z)+EigenPCA GPU Trainer | RX 6800 XT | fighters={:?} | dna_dim={DNA_DIM} | steps={target_steps} | diayn_max={diayn_max} | init={}",
+        "Table Royale 6-Axis Body-Mechanic FiLM(z) GPU Trainer | RX 6800 XT | fighters={:?} | dna_dim={DNA_DIM} | budget={DNA_BUDGET} | steps={target_steps} | diayn_max={diayn_max} | init={}",
         fighters,
         init_policy_path
             .as_ref()
@@ -1502,7 +1455,7 @@ fn main() {
 
         if iter == 1 || iter % 10 == 0 || total_steps >= target_steps {
             println!(
-                "iter {:4} | steps {:8} | {:6.0} sps (sim {:4.0}ms gpu {:4.0}ms) | rew {:+6.1} | dmg {:4.1} | brk {:3.1} | dec {:4.1}% (ro {:3.1}% drw {:3.1}%) | div_c {:.2} | Corr {:+.2} [{:+.2},{:+.2},{:+.2},{:+.2},{:+.2},{:+.2},{:+.2},{:+.2}] | std {:.2}",
+                "iter {:4} | steps {:8} | {:6.0} sps (sim {:4.0}ms gpu {:4.0}ms) | rew {:+6.1} | dmg {:4.1} | brk {:3.1} | dec {:4.1}% (ro {:3.1}% drw {:3.1}%) | div_c {:.2} | Corr {:+.2} [F{:+.2} R{:+.2} H{:+.2} S{:+.2} D{:+.2} A{:+.2}] | std {:.2}",
                 iter,
                 total_steps,
                 sps,
@@ -1522,8 +1475,6 @@ fn main() {
                 m.gene_corr[3],
                 m.gene_corr[4],
                 m.gene_corr[5],
-                m.gene_corr[6],
-                m.gene_corr[7],
                 m.mean_std,
             );
         }
@@ -1531,9 +1482,8 @@ fn main() {
 
     let final_pol = learner.export_policy("table_royale_dna_4", "dna_4", total_steps);
 
-    // Bit-for-bit parity check between GPU actor and CPU PolicyWeights::forward_mean_dna
     let test_obs = [0.23f32; OBS_DIM];
-    let test_dna = [0.8, -0.6, 0.4, -0.9, 0.1, 0.7, -0.3, -0.5];
+    let test_dna = [0.8, -0.6, 0.4, -0.5, 0.1, -0.1];
     let cpu_out = final_pol.forward_mean_dna(&test_obs, &test_dna);
     let valid_t = learner.trunk.valid();
     let valid_f = learner.film.valid();

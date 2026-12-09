@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 use crate::rig::{ACTION_DIM, OBS_DIM};
 
 pub const HIDDEN_DIM: usize = 128;
-pub const DNA_DIM: usize = 8;
+pub const DNA_DIM: usize = 6;
+pub const DNA_BUDGET: f32 = 2.5;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PolicyWeights {

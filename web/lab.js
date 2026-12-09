@@ -1,10 +1,13 @@
-const DNA_DIM = 8;
+const DNA_DIM = 6;
+const DEFAULT_AXES = ["Front Legs", "Rear Legs", "Hinges", "Spin", "Drive", "Air"];
 const $ = (id) => document.getElementById(id);
 
 let labCatalog = [];
 let labUnits = [];
 let labCounts = {};
 let maxPerFighter = 3;
+let dnaBudget = 2.5;
+let dnaAxes = DEFAULT_AXES.slice();
 let activeUnitId = null;
 let helixEditor = null;
 let saveTimer = null;
@@ -23,12 +26,82 @@ function clampGene(v) {
   return Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100;
 }
 
+function dnaUsed(dna) {
+  let s = 0;
+  for (let i = 0; i < DNA_DIM; i++) s += Math.abs(dna[i] || 0);
+  return Math.round(s * 100) / 100;
+}
+
+function enforceBudget(dna) {
+  const out = Array.from({ length: DNA_DIM }, (_, i) => clampGene(dna[i] || 0));
+  const total = out.reduce((acc, v) => acc + Math.abs(v), 0);
+  if (total > dnaBudget) {
+    const scale = dnaBudget / total;
+    for (let i = 0; i < DNA_DIM; i++) out[i] = clampGene(out[i] * scale);
+  }
+  const over = Math.round((dnaUsed(out) - dnaBudget) * 100) / 100;
+  if (over > 0) {
+    let best = 0;
+    for (let i = 1; i < DNA_DIM; i++) {
+      if (Math.abs(out[i]) > Math.abs(out[best])) best = i;
+    }
+    const sign = out[best] >= 0 ? 1 : -1;
+    out[best] = clampGene(sign * Math.max(0, Math.abs(out[best]) - over));
+  }
+  return out;
+}
+
+function sampleBudgetedDna() {
+  const out = new Array(DNA_DIM).fill(0);
+  const count = Math.random() < 0.55 ? 2 : 3;
+  const idxs = Array.from({ length: DNA_DIM }, (_, i) => i);
+  for (let i = idxs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+  }
+  let rem = dnaBudget;
+  for (const k of idxs.slice(0, count)) {
+    if (rem <= 0.05) break;
+    const mag = Math.min(1, rem, 0.4 + Math.random() * 0.6);
+    out[k] = clampGene(Math.random() < 0.5 ? mag : -mag);
+    rem -= Math.abs(out[k]);
+  }
+  return enforceBudget(out);
+}
+
+function labelsForUnit(u) {
+  const labels = dnaAxes.slice(0, DNA_DIM);
+  if (u?.fighter?.hinges_label && labels.length > 2) {
+    labels[2] = u.fighter.hinges_label;
+  }
+  return labels;
+}
+
+function updateBudgetMeter(dna) {
+  const used = dnaUsed(dna);
+  const pct = Math.min(100, (used / Math.max(0.1, dnaBudget)) * 100);
+  const meter = $("chamber-budget-meter");
+  const fill = $("chamber-budget-fill");
+  const val = $("chamber-budget-val");
+  if (fill) fill.style.width = `${pct.toFixed(1)}%`;
+  if (val) val.textContent = `${used.toFixed(1)} / ${dnaBudget.toFixed(1)}`;
+  if (meter) meter.classList.toggle("full", used >= dnaBudget - 0.02);
+}
+
+function bumpBudgetMeter() {
+  const meter = $("chamber-budget-meter");
+  if (!meter) return;
+  meter.classList.remove("bump");
+  void meter.offsetWidth;
+  meter.classList.add("bump");
+}
+
 function encodeDnaCode(fid, dna) {
   const ids = labCatalog.map((f) => f.id);
   const idx = Math.max(0, ids.indexOf(fid));
-  const bytes = [idx, ...dna.map((v) => Math.round((Math.max(-1, Math.min(1, v)) + 1) * 127.5))];
+  const bytes = [idx, ...dna.slice(0, DNA_DIM).map((v) => Math.round((Math.max(-1, Math.min(1, v)) + 1) * 127.5))];
   const hex = bytes.map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
-  return `DNA-${hex.slice(0, 2)}-${hex.slice(2, 6)}-${hex.slice(6, 10)}-${hex.slice(10, 14)}-${hex.slice(14, 18)}`;
+  return `DNA-${hex.slice(0, 2)}-${hex.slice(2, 6)}-${hex.slice(6, 10)}-${hex.slice(10, 14)}`;
 }
 
 function parseDnaString(raw) {
@@ -36,27 +109,27 @@ function parseDnaString(raw) {
   if (!s) return null;
 
   const hex = s.replace(/^dna[-:\s]*/i, "").replace(/[^0-9a-f]/gi, "");
-  if (hex.length === 18 || hex.length === 16) {
-    const start = hex.length === 18 ? 2 : 0;
+  if (hex.length === 14 || hex.length === 12) {
+    const start = hex.length === 14 ? 2 : 0;
     const out = [];
     for (let i = 0; i < DNA_DIM; i++) {
       const byte = parseInt(hex.slice(start + i * 2, start + i * 2 + 2), 16);
       if (Number.isNaN(byte)) return null;
       out.push(clampGene(byte / 127.5 - 1));
     }
-    return out;
+    return enforceBudget(out);
   }
 
   try {
     const parsed = JSON.parse(s);
     if (Array.isArray(parsed) && parsed.length === DNA_DIM && parsed.every((n) => typeof n === "number" && Number.isFinite(n))) {
-      return parsed.map(clampGene);
+      return enforceBudget(parsed);
     }
   } catch (_) {}
 
   const parts = s.split(/[\s,;]+/).filter(Boolean).map(Number);
   if (parts.length === DNA_DIM && parts.every(Number.isFinite)) {
-    return parts.map(clampGene);
+    return enforceBudget(parts);
   }
   return null;
 }
@@ -251,9 +324,23 @@ class HelixEditor {
     this.lastClickAt = 0;
     this.phase = 0;
     this.running = false;
-    this.layout = { padX: 56, spanX: 400, midY: 230, ampY: 150, w: 600, h: 460 };
+    this.labels = DEFAULT_AXES.slice();
+    this.lastBumpAt = 0;
+    this.layout = { padX: 60, spanX: 400, midY: 214, ampY: 146, w: 600, h: 460 };
 
     this._bindEvents();
+  }
+
+  setLabels(labels) {
+    this.labels = labels.slice(0, DNA_DIM);
+  }
+
+  _maxAbsFor(idx) {
+    let other = 0;
+    for (let i = 0; i < DNA_DIM; i++) {
+      if (i !== idx) other += Math.abs(this.target[i]);
+    }
+    return Math.round(Math.min(1, Math.max(0, dnaBudget - other)) * 100) / 100;
   }
 
   setDna(dna, snap = false) {
@@ -286,10 +373,10 @@ class HelixEditor {
   _metrics() {
     const cw = this.canvas.clientWidth || 640;
     const ch = this.canvas.clientHeight || 460;
-    const padX = Math.max(40, Math.min(72, cw * 0.085));
+    const padX = Math.max(54, Math.min(82, cw * 0.1));
     const spanX = Math.max(120, cw - padX * 2);
-    const midY = ch * 0.5;
-    const ampY = Math.max(108, Math.min(176, ch * 0.37));
+    const midY = (ch - 36) * 0.5;
+    const ampY = Math.max(100, Math.min(162, (ch - 40) * 0.37));
     this.layout = { padX, spanX, midY, ampY, w: cw, h: ch };
     return this.layout;
   }
@@ -329,9 +416,15 @@ class HelixEditor {
   _applyY(idx, y) {
     if (idx < 0 || idx >= DNA_DIM) return;
     const { midY, ampY } = this.layout;
-    let val = (midY - y) / ampY;
-    if (Math.abs(val) < 0.035) val = 0;
-    val = clampGene(val);
+    let raw = (midY - y) / ampY;
+    if (Math.abs(raw) < 0.035) raw = 0;
+    const maxAbs = this._maxAbsFor(idx);
+    const clampedRaw = clampGene(raw);
+    const val = clampGene(Math.max(-maxAbs, Math.min(maxAbs, clampedRaw)));
+    if (Math.abs(clampedRaw) > maxAbs + 0.03 && performance.now() - this.lastBumpAt > 380) {
+      this.lastBumpAt = performance.now();
+      bumpBudgetMeter();
+    }
     if (val !== this.target[idx]) {
       this.target[idx] = val;
       this.onChange(this.target.slice());
@@ -392,10 +485,12 @@ class HelixEditor {
     this.canvas.addEventListener("wheel", (e) => {
       if (this.hoverIdx < 0) return;
       e.preventDefault();
+      const idx = this.hoverIdx;
       const step = e.deltaY < 0 ? 0.05 : -0.05;
-      const next = clampGene(this.target[this.hoverIdx] + step);
-      if (next !== this.target[this.hoverIdx]) {
-        this.target[this.hoverIdx] = next;
+      const maxAbs = this._maxAbsFor(idx);
+      const next = clampGene(Math.max(-maxAbs, Math.min(maxAbs, this.target[idx] + step)));
+      if (next !== this.target[idx]) {
+        this.target[idx] = next;
         this.onChange(this.target.slice());
       }
     }, { passive: false });
@@ -518,16 +613,26 @@ class HelixEditor {
       const rgb = g > 0.025 ? [92, 212, 170] : g < -0.025 ? [235, 122, 98] : [228, 234, 232];
 
       if (isHover || isActive) {
-        const railGrad = ctx.createLinearGradient(0, midY - ampY, 0, midY + ampY);
-        railGrad.addColorStop(0, "rgba(243, 245, 244, 0)");
-        railGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.26)`);
-        railGrad.addColorStop(1, "rgba(243, 245, 244, 0)");
-        ctx.strokeStyle = railGrad;
+        const maxAbs = this._maxAbsFor(i);
+        const yTop = midY - maxAbs * ampY;
+        const yBot = midY + maxAbs * ampY;
+        ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.24)`;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(x, midY - ampY - 14);
-        ctx.lineTo(x, midY + ampY + 14);
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x, yBot);
         ctx.stroke();
+
+        if (maxAbs < 0.99 && maxAbs > 0.02) {
+          ctx.strokeStyle = "rgba(240, 190, 103, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 8, yTop);
+          ctx.lineTo(x + 8, yTop);
+          ctx.moveTo(x - 8, yBot);
+          ctx.lineTo(x + 8, yBot);
+          ctx.stroke();
+        }
       }
 
       const rungGrad = ctx.createLinearGradient(x, yNode, x, yPair);
@@ -574,6 +679,16 @@ class HelixEditor {
         ctx.fillStyle = "#f3f5f4";
         ctx.fillText(label, x, yText);
       }
+
+      const axisName = this.labels[i] || DEFAULT_AXES[i] || "";
+      ctx.font = `${isActive || isHover ? 600 : 500} 14px "Space Grotesk", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = isActive || isHover
+        ? "#f3f5f4"
+        : absG > 0.04
+          ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.9)`
+          : "rgba(164, 174, 181, 0.72)";
+      ctx.fillText(axisName, x, h - 10);
     }
   }
 }
@@ -759,9 +874,10 @@ function scheduleUnitSave(immediate = false) {
 function applyDnaToActive(dna, animate = true) {
   const u = activeUnit();
   if (!u || !helixEditor) return false;
-  u.dna = dna.slice();
+  u.dna = enforceBudget(dna);
   u.dna_code = encodeDnaCode(u.fighter_id, u.dna);
   updateChamberAura(u.dna);
+  updateBudgetMeter(u.dna);
   helixEditor.setDna(u.dna, !animate);
   scheduleUnitSave(false);
   return true;
@@ -791,18 +907,22 @@ function openChamber(unitId) {
   $("chamber-portrait").src = portraitUrl(u.fighter_id);
   $("chamber-portrait").alt = u.name;
   $("chamber-name-input").value = u.name;
+  u.dna = enforceBudget(u.dna);
   updateChamberAura(u.dna);
+  updateBudgetMeter(u.dna);
 
   if (!helixEditor) {
     helixEditor = new HelixEditor($("helix-editor-canvas"), (nextDna) => {
       const cur = activeUnit();
       if (!cur) return;
-      cur.dna = nextDna;
+      cur.dna = enforceBudget(nextDna);
       cur.dna_code = encodeDnaCode(cur.fighter_id, cur.dna);
       updateChamberAura(cur.dna);
+      updateBudgetMeter(cur.dna);
       scheduleUnitSave(false);
     });
   }
+  helixEditor.setLabels(labelsForUnit(u));
   helixEditor.setDna(u.dna, true);
   helixEditor.start();
 }
@@ -932,13 +1052,13 @@ export function initLab(icoFn, fightCallback = null) {
   });
 
   $("btn-helix-random").addEventListener("click", () => {
-    applyDnaToActive(Array.from({ length: DNA_DIM }, () => clampGene(Math.random() * 2 - 1)));
+    applyDnaToActive(sampleBudgetedDna());
   });
 
   $("btn-helix-mutate").addEventListener("click", () => {
     const u = activeUnit();
     if (!u) return;
-    applyDnaToActive(u.dna.map((v) => clampGene(v + (Math.random() * 2 - 1) * 0.28)));
+    applyDnaToActive(enforceBudget(u.dna.map((v) => clampGene(v + (Math.random() * 2 - 1) * 0.3))));
   });
 
   $("btn-helix-zero").addEventListener("click", () => {
@@ -992,6 +1112,10 @@ export async function enterLab() {
     labUnits = data.units || [];
     labCounts = data.counts || {};
     maxPerFighter = data.max_per_fighter || 3;
+    if (typeof data.dna_budget === "number" && data.dna_budget > 0) dnaBudget = data.dna_budget;
+    if (Array.isArray(data.dna_axes) && data.dna_axes.length === DNA_DIM) {
+      dnaAxes = data.dna_axes.map((a) => a.label || "");
+    }
     renderLabGallery();
   } catch (err) {
     showLabToast(err.message || "Unable to load", true);
