@@ -945,20 +945,21 @@ button:disabled {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(11, 14, 18, 0.84);
+  background: rgba(11, 14, 18, 0.86);
   backdrop-filter: blur(28px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 32px clamp(20px, 4vw, 56px);
+  padding: 36px clamp(20px, 4vw, 56px) 56px;
   overflow-y: auto;
 }
 
 .overlay-inner {
-  width: min(1160px, 100%);
+  width: min(1240px, 100%);
+  margin: auto 0;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 28px;
 }
 
 .overlay-inner.narrow {
@@ -981,8 +982,21 @@ button:disabled {
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+}
+
+.catalog-plate {
+  padding: 22px 16px 20px;
+}
+
+.catalog-plate .specimen-figure {
+  width: 164px;
+  height: 164px;
+}
+
+.catalog-plate .specimen-name {
+  font-size: 16px;
 }
 
 .catalog-plate.full {

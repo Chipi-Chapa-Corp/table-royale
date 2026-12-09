@@ -28,7 +28,7 @@ for d in assets/fighters/*/; do
 done
 cp web/portraits/*.webp server/assets/portraits/
 cp assets/arena/banners/*.jpg server/assets/banners/
-cp assets/policies/dna_4fighters.json server/assets/policies/dna_4fighters.json
+cp assets/policies/dna_all25.json server/assets/policies/dna_all25.json
 
 ssh "$REMOTE" "mkdir -p '$REMOTE_DIR/tailscale/config' '$REMOTE_DIR/dist'"
 rsync -az --delete \

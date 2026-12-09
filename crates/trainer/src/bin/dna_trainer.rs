@@ -325,7 +325,9 @@ fn extract_mechanics(
     let hinges = if motor_cnt > 0.5 {
         hinge_sum / motor_cnt
     } else {
-        0.0
+        let side_diff = 0.5 * ((act[6] - act[7]).abs() + (act[8] - act[9]).abs());
+        let roll_rate = 0.5 * (out_obs[7].abs() + out_obs[9].abs());
+        0.55 * side_diff + 0.45 * upright * roll_rate
     };
 
     let spin = upright * (0.50 * out_obs[8].abs() + 0.50 * act[5].abs());
@@ -964,7 +966,7 @@ impl GpuDnaLearner {
         let mut gene_w = [1.0f32; DNA_DIM];
         let mut w_sum = 0.0f32;
         for k in 0..DNA_DIM {
-            gene_w[k] = (1.15 - self.ema_gene_corr[k]).clamp(0.35, 2.0);
+            gene_w[k] = (1.15 - self.ema_gene_corr[k]).max(0.25).powf(1.5).clamp(0.30, 2.60);
             w_sum += gene_w[k];
         }
         let w_scale = DNA_DIM as f32 / w_sum.max(1e-4);
@@ -1187,16 +1189,18 @@ fn pfsp_weights(stats: &[(f32, f32)]) -> Vec<f32> {
 
 fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
     let roster = BuiltinRoster::load();
-    println!("\n=== 6-AXIS BODY-MECHANIC EVALUATION (4 FIGHTERS, L1 BUDGET <= {DNA_BUDGET}) ===");
+    let nf = fighters.len();
+    println!("\n=== 6-AXIS BODY-MECHANIC EVALUATION ({nf} FIGHTERS, L1 BUDGET <= {DNA_BUDGET}) ===");
     let mut rng = ChaCha8Rng::seed_from_u64(999_123);
 
     let zero_dna = [0.0f32; DNA_DIM];
+    let n_eval = nf.max(16) as u64;
     let measure = |z: &[f32; DNA_DIM]| -> [f32; MECH_DIM] {
         let mut acc = [0.0f64; MECH_DIM];
         let mut steps = 0u64;
-        for i in 0..16u64 {
-            let f0 = &fighters[(i as usize) % fighters.len()];
-            let f1 = &fighters[((i as usize) + 1) % fighters.len()];
+        for i in 0..n_eval {
+            let f0 = &fighters[(i as usize) % nf];
+            let f1 = &fighters[((i as usize) * 7 + 3) % nf];
             let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 77_000 + i);
             cfg.record_events = false;
             let mut sim = ArenaSim::new(cfg, [roster.by_id(f0).clone(), roster.by_id(f1).clone()]);
@@ -1228,7 +1232,7 @@ fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
     };
 
     let base = measure(&zero_dna);
-    println!("Per-axis causal response (-1.0 vs 0.0 vs +1.0 on matched seeds):");
+    println!("Per-axis causal response (-1.0 vs 0.0 vs +1.0 across {n_eval} matched fights):");
     for k in 0..DNA_DIM {
         let mut zp = [0.0f32; DNA_DIM];
         let mut zm = [0.0f32; DNA_DIM];
@@ -1253,7 +1257,6 @@ fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
         sc[1], base[1], sc[2], base[2], sc[3], base[3],
     );
 
-    // Run 48 full physics matches across random DNA specimens on the 4 fighters
     let mut total_fights = 0u32;
     let mut ko_cnt = 0u32;
     let mut ro_cnt = 0u32;
@@ -1261,9 +1264,9 @@ fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
     let mut dur_sum = 0.0f32;
     let mut brk_sum = 0.0f32;
 
-    for i in 0..48u64 {
-        let f0 = &fighters[(i as usize) % fighters.len()];
-        let f1 = &fighters[((i as usize) / fighters.len() + 1) % fighters.len()];
+    for i in 0..100u64 {
+        let f0 = &fighters[(i as usize) % nf];
+        let f1 = &fighters[((i as usize) * 11 + 5) % nf];
         let z0 = sample_dna(&mut rng);
         let z1 = sample_dna(&mut rng);
         let mut cfg = MatchConfig::new(f0.clone(), f1.clone(), 50_000 + i);
@@ -1293,7 +1296,7 @@ fn eval_gene_diversity(policy: &PolicyWeights, fighters: &[String]) {
     }
     let nf = total_fights.max(1) as f32;
     println!(
-        "48 random DNA duels: Decisive {:.1}% (KO {:.1}%, RingOut {:.1}%, Draw {:.1}%) | AvgDur {:.1}s | AvgPartsBroken {:.2}",
+        "100 random DNA duels ({nf} fighters): Decisive {:.1}% (KO {:.1}%, RingOut {:.1}%, Draw {:.1}%) | AvgDur {:.1}s | AvgPartsBroken {:.2}",
         (ko_cnt + ro_cnt) as f32 * 100.0 / nf,
         ko_cnt as f32 * 100.0 / nf,
         ro_cnt as f32 * 100.0 / nf,
@@ -1338,11 +1341,15 @@ fn main() {
                 i += 2;
             }
             "--fighters" if i + 1 < args.len() => {
-                fighters = args[i + 1]
-                    .split(',')
-                    .map(|s| s.trim().to_string())
-                    .filter(|s| !s.is_empty())
-                    .collect();
+                if args[i + 1].trim().eq_ignore_ascii_case("all") {
+                    fighters = BuiltinRoster::all_ids().iter().map(|s| s.to_string()).collect();
+                } else {
+                    fighters = args[i + 1]
+                        .split(',')
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                        .collect();
+                }
                 i += 2;
             }
             "--out" if i + 1 < args.len() => {

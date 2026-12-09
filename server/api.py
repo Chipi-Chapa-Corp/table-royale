@@ -25,7 +25,7 @@ DB_PATH = os.environ.get("DB_PATH", "/data/table_royale.db")
 PORT = int(os.environ.get("API_PORT", "8081"))
 RUNNER_BIN = os.environ.get("RUNNER_BIN", "/app/arena_runner")
 ASSETS_DIR = os.environ.get("ASSETS_DIR", "/app/assets")
-DNA_POLICY_PATH = os.environ.get("DNA_POLICY_PATH", os.path.join(ASSETS_DIR, "policies", "dna_4fighters.json"))
+DNA_POLICY_PATH = os.environ.get("DNA_POLICY_PATH", os.path.join(ASSETS_DIR, "policies", "dna_all25.json"))
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip().lower()
 COUNTDOWN_SECS = max(5, int(os.environ.get("BET_COUNTDOWN_SECS", "300")))
 SINGLE_BET_COUNTDOWN_SECS = max(COUNTDOWN_SECS, int(os.environ.get("BET_COUNTDOWN_SINGLE_SECS", "900")))
@@ -100,10 +100,31 @@ DNA_AXES = [
     {"key": "air", "label": "Air"},
 ]
 LAB_FIGHTERS = [
-    {"id": "gothic_cabinet", "name": "Gothic Cabinet", "mass": "21.4 kg", "hinges_label": "Doors"},
-    {"id": "wheelchair", "name": "Wheelchair", "mass": "10.6 kg", "hinges_label": "Wheels"},
-    {"id": "step_ladder", "name": "Step Ladder", "mass": "8.3 kg", "hinges_label": "Back Frame"},
-    {"id": "electric_stove", "name": "Electric Stove", "mass": "25.5 kg", "hinges_label": "Oven & Racks"},
+    {"id": "wooden_table", "name": "Oak Table", "mass": "24.0 kg", "hinges_label": "Body Tilt"},
+    {"id": "monobloc_chair", "name": "Monobloc", "mass": "12.0 kg", "hinges_label": "Body Tilt"},
+    {"id": "drawer_cabinet", "name": "Drawer Cabinet", "mass": "33.2 kg", "hinges_label": "Drawers"},
+    {"id": "barber_chair", "name": "Barber Chair", "mass": "29.0 kg", "hinges_label": "Swivel"},
+    {"id": "vintage_cabinet", "name": "Hutch Cabinet", "mass": "32.9 kg", "hinges_label": "Doors"},
+    {"id": "gothic_cabinet", "name": "Gothic Cabinet", "mass": "32.0 kg", "hinges_label": "Doors"},
+    {"id": "gothic_commode", "name": "Gothic Commode", "mass": "32.3 kg", "hinges_label": "Drawers"},
+    {"id": "office_desk", "name": "Office Desk", "mass": "36.6 kg", "hinges_label": "Drawers"},
+    {"id": "bar_stool", "name": "Bar Stool", "mass": "15.0 kg", "hinges_label": "Body Tilt"},
+    {"id": "rocking_chair", "name": "Rocking Chair", "mass": "13.7 kg", "hinges_label": "Body Tilt"},
+    {"id": "velvet_sofa", "name": "Velvet Sofa", "mass": "32.0 kg", "hinges_label": "Body Tilt"},
+    {"id": "tufted_ottoman", "name": "Tufted Ottoman", "mass": "14.0 kg", "hinges_label": "Body Tilt"},
+    {"id": "school_desk", "name": "School Desk", "mass": "16.2 kg", "hinges_label": "Body Tilt"},
+    {"id": "picnic_table", "name": "Picnic Table", "mass": "29.5 kg", "hinges_label": "Body Tilt"},
+    {"id": "tool_cart", "name": "Tool Cart", "mass": "22.3 kg", "hinges_label": "Body Tilt"},
+    {"id": "treasure_chest", "name": "Treasure Chest", "mass": "29.8 kg", "hinges_label": "Lid"},
+    {"id": "electric_stove", "name": "Electric Stove", "mass": "33.1 kg", "hinges_label": "Oven & Racks"},
+    {"id": "folding_screen", "name": "Folding Screen", "mass": "20.7 kg", "hinges_label": "Wings"},
+    {"id": "tool_chest", "name": "Tool Chest", "mass": "25.3 kg", "hinges_label": "Lid"},
+    {"id": "wheelchair", "name": "Wheelchair", "mass": "19.8 kg", "hinges_label": "Wheels"},
+    {"id": "folding_table", "name": "Folding Table", "mass": "19.8 kg", "hinges_label": "Leaves"},
+    {"id": "folding_chair", "name": "Folding Chair", "mass": "14.0 kg", "hinges_label": "Backrest"},
+    {"id": "folding_stool", "name": "Folding Stool", "mass": "14.6 kg", "hinges_label": "Wings"},
+    {"id": "dynasty_cabinet", "name": "Dynasty Cabinet", "mass": "31.9 kg", "hinges_label": "Doors & Drawers"},
+    {"id": "step_ladder", "name": "Step Ladder", "mass": "15.8 kg", "hinges_label": "Back Frame"},
 ]
 LAB_FIGHTER_MAP = {f["id"]: f for f in LAB_FIGHTERS}
 LAB_FIGHTER_IDS = [f["id"] for f in LAB_FIGHTERS]
