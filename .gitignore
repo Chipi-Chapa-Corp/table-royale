@@ -1,0 +1,8 @@
+/target
+/raw_assets
+/dist
+/data
+/server/arena_runner
+/server/assets
+*.log
+.DS_Store

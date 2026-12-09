@@ -1,0 +1,408 @@
+{
+  "id": "electric_stove",
+  "name": "Electric Stove",
+  "archetype": "Oven Catapult",
+  "description": "Heavy kitchen range armed with two drop-down oven doors and two shooting steel racks.",
+  "accent_color": [
+    0.82,
+    0.84,
+    0.88
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2112,
+      -0.4021,
+      0.2757
+    ],
+    [
+      0.2112,
+      -0.4021,
+      0.2757
+    ],
+    [
+      -0.2112,
+      -0.4021,
+      -0.2398
+    ],
+    [
+      0.2112,
+      -0.4021,
+      -0.2398
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.4121,
+        -0.0179
+      ],
+      "half_extents": [
+        0.24,
+        0.4121,
+        0.2929
+      ],
+      "mass": 25.5,
+      "friction": 0.56,
+      "restitution": 0.14,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.12,
+      "collider_shape": "box"
+    },
+    {
+      "id": "oven_door",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.5185,
+        0.2704
+      ],
+      "half_extents": [
+        0.2412,
+        0.1779,
+        0.0404
+      ],
+      "mass": 2.4,
+      "friction": 0.46,
+      "restitution": 0.18,
+      "joint_hp": 62.0,
+      "weapon_mult": 2.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "broiler_door",
+      "is_core": false,
+      "initial_pos": [
+        -0.0,
+        0.2142,
+        0.2698
+      ],
+      "half_extents": [
+        0.2412,
+        0.12,
+        0.0404
+      ],
+      "mass": 1.8,
+      "friction": 0.46,
+      "restitution": 0.18,
+      "joint_hp": 54.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "rack_top",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.5106,
+        0.0305
+      ],
+      "half_extents": [
+        0.2157,
+        0.025,
+        0.1922
+      ],
+      "mass": 1.2,
+      "friction": 0.45,
+      "restitution": 0.2,
+      "joint_hp": 46.0,
+      "weapon_mult": 1.85,
+      "collider_shape": "box"
+    },
+    {
+      "id": "rack_bot",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.2101,
+        0.0342
+      ],
+      "half_extents": [
+        0.2157,
+        0.025,
+        0.1869
+      ],
+      "mass": 1.2,
+      "friction": 0.45,
+      "restitution": 0.2,
+      "joint_hp": 46.0,
+      "weapon_mult": 1.85,
+      "collider_shape": "box"
+    },
+    {
+      "id": "dial_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.1023,
+        0.7569,
+        0.2736
+      ],
+      "half_extents": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "mass": 0.35,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 16.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "dial_2",
+      "is_core": false,
+      "initial_pos": [
+        -0.0462,
+        0.7569,
+        0.2736
+      ],
+      "half_extents": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "mass": 0.35,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 19.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "dial_3",
+      "is_core": false,
+      "initial_pos": [
+        0.0098,
+        0.7569,
+        0.2736
+      ],
+      "half_extents": [
+        0.025,
+        0.025,
+        0.025
+      ],
+      "mass": 0.35,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "oven_door",
+      "parent": "core",
+      "child": "oven_door",
+      "kind": "revolute",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        -0.0715,
+        0.2884
+      ],
+      "child_anchor": [
+        -0.0,
+        -0.1779,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        1.55
+      ],
+      "max_force": 220.0,
+      "stiffness": 300.0,
+      "damping": 3.8,
+      "max_speed": 8.0,
+      "break_hp": 62.0
+    },
+    {
+      "name": "broiler_door",
+      "parent": "core",
+      "child": "broiler_door",
+      "kind": "revolute",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        -0.318,
+        0.2875
+      ],
+      "child_anchor": [
+        0.0,
+        -0.12,
+        -0.0002
+      ],
+      "limits": [
+        0.0,
+        1.45
+      ],
+      "max_force": 195.0,
+      "stiffness": 280.0,
+      "damping": 3.5,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "rack_top",
+      "parent": "core",
+      "child": "rack_top",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        0.0985,
+        0.0179
+      ],
+      "child_anchor": [
+        -0.0,
+        0.0,
+        -0.0305
+      ],
+      "limits": [
+        -0.005,
+        0.24
+      ],
+      "max_force": 190.0,
+      "stiffness": 620.0,
+      "damping": 18.0,
+      "max_speed": 8.0,
+      "break_hp": 46.0
+    },
+    {
+      "name": "rack_bot",
+      "parent": "core",
+      "child": "rack_bot",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        -0.202,
+        0.0179
+      ],
+      "child_anchor": [
+        -0.0,
+        0.0,
+        -0.0342
+      ],
+      "limits": [
+        -0.005,
+        0.24
+      ],
+      "max_force": 190.0,
+      "stiffness": 620.0,
+      "damping": 18.0,
+      "max_speed": 8.0,
+      "break_hp": 46.0
+    },
+    {
+      "name": "dial_1",
+      "parent": "core",
+      "child": "dial_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1023,
+        0.3448,
+        0.2915
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 16.0
+    },
+    {
+      "name": "dial_2",
+      "parent": "core",
+      "child": "dial_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0462,
+        0.3448,
+        0.2915
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 19.0
+    },
+    {
+      "name": "dial_3",
+      "parent": "core",
+      "child": "dial_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0098,
+        0.3448,
+        0.2915
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.0
+    }
+  ]
+}

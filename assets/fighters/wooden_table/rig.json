@@ -1,0 +1,258 @@
+{
+  "id": "wooden_table",
+  "name": "Oak Table",
+  "archetype": "Solid Ram",
+  "description": "Oak trestle table with four breakable tabletop slabs over a heavy grounded timber frame.",
+  "accent_color": [
+    0.78,
+    0.56,
+    0.36
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2263,
+      -0.1775,
+      0.6493
+    ],
+    [
+      0.2263,
+      -0.1775,
+      0.6493
+    ],
+    [
+      -0.2263,
+      -0.1775,
+      -0.6493
+    ],
+    [
+      0.2263,
+      -0.1775,
+      -0.6493
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        -0.0,
+        0.1875,
+        -0.0
+      ],
+      "half_extents": [
+        0.231,
+        0.1875,
+        0.7045
+      ],
+      "mass": 18.8,
+      "friction": 0.58,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "plank_fl",
+      "is_core": false,
+      "initial_pos": [
+        -0.1347,
+        0.4126,
+        0.3689
+      ],
+      "half_extents": [
+        0.1347,
+        0.0375,
+        0.3689
+      ],
+      "mass": 1.3,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.0,
+      "weapon_mult": 1.3,
+      "collider_shape": "box"
+    },
+    {
+      "id": "plank_fr",
+      "is_core": false,
+      "initial_pos": [
+        0.1347,
+        0.4126,
+        0.3689
+      ],
+      "half_extents": [
+        0.1347,
+        0.0375,
+        0.3689
+      ],
+      "mass": 1.3,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 25.0,
+      "weapon_mult": 1.3,
+      "collider_shape": "box"
+    },
+    {
+      "id": "plank_bl",
+      "is_core": false,
+      "initial_pos": [
+        -0.1347,
+        0.4126,
+        -0.3689
+      ],
+      "half_extents": [
+        0.1347,
+        0.0375,
+        0.3689
+      ],
+      "mass": 1.3,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 28.0,
+      "weapon_mult": 1.3,
+      "collider_shape": "box"
+    },
+    {
+      "id": "plank_br",
+      "is_core": false,
+      "initial_pos": [
+        0.1347,
+        0.4126,
+        -0.3689
+      ],
+      "half_extents": [
+        0.1347,
+        0.0375,
+        0.3689
+      ],
+      "mass": 1.3,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.0,
+      "weapon_mult": 1.3,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "plank_fl",
+      "parent": "core",
+      "child": "plank_fl",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1347,
+        0.225,
+        0.3689
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.0
+    },
+    {
+      "name": "plank_fr",
+      "parent": "core",
+      "child": "plank_fr",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1347,
+        0.225,
+        0.3689
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 25.0
+    },
+    {
+      "name": "plank_bl",
+      "parent": "core",
+      "child": "plank_bl",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1347,
+        0.225,
+        -0.3689
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 28.0
+    },
+    {
+      "name": "plank_br",
+      "parent": "core",
+      "child": "plank_br",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1347,
+        0.225,
+        -0.3689
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.0
+    }
+  ]
+}

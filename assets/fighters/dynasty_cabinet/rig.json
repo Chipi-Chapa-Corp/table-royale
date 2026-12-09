@@ -1,0 +1,508 @@
+{
+  "id": "dynasty_cabinet",
+  "name": "Dynasty Cabinet",
+  "archetype": "Doors & Drawers",
+  "description": "Tall lacquered armoire combining twin wide-swinging doors with twin shooting upper drawers.",
+  "accent_color": [
+    0.54,
+    0.24,
+    0.2
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2561,
+      -0.5284,
+      0.1097
+    ],
+    [
+      0.255,
+      -0.5284,
+      0.1097
+    ],
+    [
+      -0.2561,
+      -0.5284,
+      -0.0957
+    ],
+    [
+      0.255,
+      -0.5284,
+      -0.0957
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0005,
+        0.5384,
+        -0.007
+      ],
+      "half_extents": [
+        0.286,
+        0.5384,
+        0.115
+      ],
+      "mass": 20.55,
+      "friction": 0.58,
+      "restitution": 0.14,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.12,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.1262,
+        0.3607,
+        0.1101
+      ],
+      "half_extents": [
+        0.1267,
+        0.2149,
+        0.025
+      ],
+      "mass": 1.45,
+      "friction": 0.48,
+      "restitution": 0.16,
+      "joint_hp": 58.0,
+      "weapon_mult": 2.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_r",
+      "is_core": false,
+      "initial_pos": [
+        0.1277,
+        0.3606,
+        0.1098
+      ],
+      "half_extents": [
+        0.127,
+        0.215,
+        0.025
+      ],
+      "mass": 1.45,
+      "friction": 0.48,
+      "restitution": 0.16,
+      "joint_hp": 58.0,
+      "weapon_mult": 2.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.1311,
+        0.6298,
+        0.0135
+      ],
+      "half_extents": [
+        0.1191,
+        0.0296,
+        0.1048
+      ],
+      "mass": 1.5,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 54.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_r",
+      "is_core": false,
+      "initial_pos": [
+        0.1322,
+        0.6298,
+        0.0107
+      ],
+      "half_extents": [
+        0.1193,
+        0.0297,
+        0.1048
+      ],
+      "mass": 1.5,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 54.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.0006,
+        0.992,
+        -0.0079
+      ],
+      "half_extents": [
+        0.2813,
+        0.3056,
+        0.1105
+      ],
+      "mass": 1.09,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        1.3091,
+        -0.0087
+      ],
+      "half_extents": [
+        0.2904,
+        0.025,
+        0.1167
+      ],
+      "mass": 1.09,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        -0.0003,
+        0.7292,
+        -0.1052
+      ],
+      "half_extents": [
+        0.2622,
+        0.0436,
+        0.025
+      ],
+      "mass": 1.09,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_4",
+      "is_core": false,
+      "initial_pos": [
+        -0.0003,
+        1.0686,
+        -0.1055
+      ],
+      "half_extents": [
+        0.2622,
+        0.025,
+        0.025
+      ],
+      "mass": 1.09,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_5",
+      "is_core": false,
+      "initial_pos": [
+        -0.002,
+        1.0282,
+        -0.1057
+      ],
+      "half_extents": [
+        0.261,
+        0.0339,
+        0.025
+      ],
+      "mass": 1.09,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "door_l",
+      "parent": "core",
+      "child": "door_l",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2534,
+        -0.1777,
+        0.1171
+      ],
+      "child_anchor": [
+        -0.1267,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        -2.0,
+        0.0
+      ],
+      "max_force": 215.0,
+      "stiffness": 285.0,
+      "damping": 3.4,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "door_r",
+      "parent": "core",
+      "child": "door_r",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.2541,
+        -0.1778,
+        0.1168
+      ],
+      "child_anchor": [
+        0.127,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        2.0
+      ],
+      "max_force": 215.0,
+      "stiffness": 285.0,
+      "damping": 3.4,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "drawer_l",
+      "parent": "core",
+      "child": "drawer_l",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        -0.1316,
+        0.0915,
+        0.007
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0135
+      ],
+      "limits": [
+        -0.005,
+        0.1258
+      ],
+      "max_force": 205.0,
+      "stiffness": 650.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "drawer_r",
+      "parent": "core",
+      "child": "drawer_r",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        0.1316,
+        0.0914,
+        0.007
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0107
+      ],
+      "limits": [
+        -0.005,
+        0.1258
+      ],
+      "max_force": 205.0,
+      "stiffness": 650.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0011,
+        0.4536,
+        -0.0009
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0005,
+        0.7707,
+        -0.0017
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0009,
+        0.1909,
+        -0.0986
+      ],
+      "child_anchor": [
+        -0.0,
+        0.0001,
+        -0.0004
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_4",
+      "parent": "core",
+      "child": "piece_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0009,
+        0.5302,
+        -0.0986
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    },
+    {
+      "name": "piece_5",
+      "parent": "core",
+      "child": "piece_5",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0025,
+        0.4898,
+        -0.0987
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    }
+  ]
+}

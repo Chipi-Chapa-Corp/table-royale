@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <title>Table Royale</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <canvas id="table_royale_canvas"></canvas>
+
+  <!-- AUTH GATE -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="lobby-glow"></div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-dot"></span>
+        <span>TABLE ROYALE</span>
+      </div>
+      <div id="auth-main-wrap">
+        <div class="auth-tabs">
+          <button id="auth-tab-login" class="auth-tab active" type="button">Sign In</button>
+          <button id="auth-tab-register" class="auth-tab" type="button">Register</button>
+        </div>
+        <form id="auth-form" class="auth-form" autocomplete="on">
+          <label class="field">
+            <span>Login</span>
+            <input id="auth-login" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" autocomplete="username" placeholder="4-12 English chars" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="auth-password" type="password" minlength="6" maxlength="128" autocomplete="current-password" placeholder="At least 6 characters" required />
+          </label>
+          <label id="auth-repeat-wrap" class="field hidden">
+            <span>Repeat Password</span>
+            <input id="auth-repeat" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Repeat password" />
+          </label>
+          <div id="auth-error" class="auth-error hidden"></div>
+          <button id="auth-submit" class="primary-cta auth-submit" type="submit">Sign In</button>
+        </form>
+
+        <div class="oauth-divider"><span>or continue with</span></div>
+        <div class="oauth-grid">
+          <button id="oauth-btn-metamask" class="oauth-btn" data-oauth-provider="metamask" type="button">
+            <span class="oauth-ico" data-ico="metamask"></span>
+            <span>MetaMask</span>
+          </button>
+          <button id="oauth-btn-google" class="oauth-btn" data-oauth-provider="google" type="button">
+            <span class="oauth-ico" data-ico="google"></span>
+            <span>Google</span>
+          </button>
+          <button id="oauth-btn-github" class="oauth-btn" data-oauth-provider="github" type="button">
+            <span class="oauth-ico" data-ico="github"></span>
+            <span>GitHub</span>
+          </button>
+          <button id="oauth-btn-telegram" class="oauth-btn" data-oauth-provider="telegram" type="button">
+            <span class="oauth-ico" data-ico="telegram"></span>
+            <span>Telegram</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="oauth-complete-wrap" class="oauth-complete hidden">
+        <div class="oauth-pending-badge">
+          <span id="oauth-pending-ico" class="oauth-ico"></span>
+          <div>
+            <div id="oauth-pending-provider" class="oauth-pending-provider"></div>
+            <div id="oauth-pending-label" class="oauth-pending-label"></div>
+          </div>
+        </div>
+        <form id="oauth-complete-form" class="auth-form">
+          <label class="field">
+            <span>Choose Arena Login</span>
+            <input id="oauth-complete-login" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" placeholder="4-12 English chars" required />
+          </label>
+          <div id="oauth-complete-error" class="auth-error hidden"></div>
+          <button id="oauth-complete-submit" class="primary-cta auth-submit" type="submit">Enter Arena</button>
+          <button id="oauth-complete-cancel" class="ghost-btn auth-cancel" type="button">Cancel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED LOBBY (3 UPCOMING FIGHTS + RECENT REPLAYS + PLAYER LEADERBOARD) -->
+  <div id="lobby" class="lobby hidden">
+    <div class="lobby-glow"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>TABLE ROYALE</span>
+      </div>
+      <nav class="tabs" aria-label="Primary">
+        <button class="tab active" data-tab="arena">Fights</button>
+        <button class="tab" data-tab="leaderboard">Leaderboard</button>
+      </nav>
+      <div class="topbar-right">
+        <button id="user-pill" class="user-pill user-pill-btn" type="button" title="Linked accounts">
+          <span id="user-login" class="user-login"></span>
+          <span id="user-admin-tag" class="admin-tag hidden">ADMIN</span>
+          <span id="user-elo" class="user-elo"></span>
+          <span id="user-link-ico" class="user-link-ico"></span>
+        </button>
+        <button id="lobby-mute-btn" class="icon-btn" title="Sound" aria-label="Toggle sound"></button>
+        <button id="btn-logout" class="icon-btn" title="Sign out" aria-label="Sign out"></button>
+      </div>
+    </header>
+
+    <!-- LINKED ACCOUNTS MODAL -->
+    <div id="account-modal" class="account-modal hidden" role="dialog" aria-modal="true" aria-label="Linked accounts">
+      <div class="account-modal-card">
+        <div class="account-modal-head">
+          <h3>Connected Accounts</h3>
+          <button id="account-modal-close" class="icon-btn sm" type="button" aria-label="Close"></button>
+        </div>
+        <div id="account-modal-msg" class="auth-error hidden"></div>
+        <div id="account-providers-list" class="account-providers-list"></div>
+      </div>
+    </div>
+
+    <main class="lobby-main">
+      <!-- FIGHTS & BETTING TAB -->
+      <section id="tab-arena" class="tab-panel active">
+        <div id="banner-toast" class="banner-toast hidden"></div>
+
+        <div class="section-head">
+          <h2>Upcoming Fights</h2>
+          <span class="section-hint">Place a bet on either corner — 15:00 with 1 bet, 5:00 with 2+ bets</span>
+        </div>
+        <div id="upcoming-grid" class="upcoming-grid"></div>
+
+        <div class="section-head recent-head">
+          <h2>Completed Fights</h2>
+          <span class="section-hint">Watch any completed bout in 3D</span>
+        </div>
+        <div id="recent-fights" class="recent-fights"></div>
+      </section>
+
+      <!-- PLAYER LEADERBOARD TAB -->
+      <section id="tab-leaderboard" class="tab-panel">
+        <div class="section-head">
+          <h2>Player Leaderboard</h2>
+          <button id="btn-ranks-refresh" class="icon-btn sm" title="Refresh" aria-label="Refresh"></button>
+        </div>
+        <div class="rankings-table-wrap">
+          <table class="standings-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th>Player</th>
+                <th class="col-num">ELO</th>
+                <th class="col-num">W–L</th>
+                <th class="col-num">Win %</th>
+              </tr>
+            </thead>
+            <tbody id="player-standings-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WATCH LOADING OVERLAY -->
+  <div id="watch-loading" class="loading hidden">
+    <div class="loading-mark">TABLE ROYALE</div>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <div id="watch-loading-sub" class="loading-sub">Loading fight replay...</div>
+  </div>
+
+  <!-- IN-ARENA 3D REPLAY HUD (NO FURNITURE ELO, NO SEED/VARIANCE CONTROLS) -->
+  <div id="arena-hud" class="arena-hud hidden">
+    <div id="ko-flash" class="ko-flash"></div>
+    <div id="letterbox-top" class="letterbox top"></div>
+    <div id="letterbox-bot" class="letterbox bot"></div>
+
+    <div id="hud-top" class="hud-top">
+      <div class="hud-side hud-left">
+        <div class="hud-id">
+          <span id="hud-name-0" class="hud-name"></span>
+        </div>
+        <div class="hp-track left">
+          <div id="hp-trail-0" class="hp-trail"></div>
+          <div id="hp-fill-0" class="hp-fill blue"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="hud-clock">
+        <div id="hud-timer" class="hud-timer">32</div>
+        <div class="hud-timer-track"><div id="hud-timer-bar" class="hud-timer-bar"></div></div>
+      </div>
+
+      <div class="hud-side hud-right">
+        <div class="hud-id right">
+          <span id="hud-name-1" class="hud-name"></span>
+        </div>
+        <div class="hp-track right">
+          <div id="hp-trail-1" class="hp-trail"></div>
+          <div id="hp-fill-1" class="hp-fill red"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup-layer" class="popup-layer"></div>
+
+    <!-- WINNER REVEAL (APPEARS ONLY AFTER UNOBSTRUCTED 2.55s KO SHATTER) -->
+    <div id="ko-splash" class="ko-splash hidden">
+      <div class="ko-burst"></div>
+      <div class="ko-lines"></div>
+      <div class="ko-stage">
+        <div id="ko-portrait-wrap" class="ko-portrait-wrap hidden">
+          <img id="ko-portrait" alt="" />
+        </div>
+        <div class="ko-copy">
+          <div id="ko-eyebrow" class="ko-eyebrow">FINISH</div>
+          <div id="ko-title" class="ko-title">KNOCKOUT</div>
+          <div id="ko-sub" class="ko-sub"></div>
+        </div>
+      </div>
+      <div id="ko-actions" class="ko-actions hidden">
+        <button id="ko-primary-btn" class="primary-cta">Replay</button>
+        <button id="ko-secondary-btn" class="ghost-btn solid">Back to Fights</button>
+      </div>
+    </div>
+
+    <!-- FLOATING ICON-ONLY REPLAY CONTROLS -->
+    <div id="arena-controls" class="arena-controls">
+      <div class="ctrl-flank">
+        <button id="ctrl-back" class="fab-sm" title="Back"></button>
+        <button id="ctrl-replay" class="fab-sm" title="Restart Replay"></button>
+      </div>
+      <button id="ctrl-play" class="fab-hero" title="Pause / Play"></button>
+      <div class="ctrl-flank">
+        <button id="ctrl-speed" class="fab-sm mono-val" title="Speed">1×</button>
+        <button id="ctrl-mute" class="fab-sm" title="Sound"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./icons.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

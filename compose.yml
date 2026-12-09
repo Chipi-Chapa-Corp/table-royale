@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/table-royale:latest
+    container_name: table-royale-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4840:8080"
+    environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      BET_COUNTDOWN_SECS: ${BET_COUNTDOWN_SECS:-300}
+      BET_COUNTDOWN_SINGLE_SECS: ${BET_COUNTDOWN_SINGLE_SECS:-900}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    volumes:
+      - table-royale-db:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+  tailscale:
+    image: docker.io/tailscale/tailscale:stable
+    container_name: table-royale-tailscale
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TS_HOSTNAME: table-royale
+      TS_AUTH_ONCE: "true"
+      TS_ACCEPT_DNS: "false"
+      TS_USERSPACE: "true"
+      TS_BOOT_TIMEOUT: 10m
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SOCKET: /var/run/tailscale/tailscaled.sock
+      TS_SERVE_CONFIG: /etc/tailscale/serve.json
+    healthcheck:
+      test: ["CMD", "tailscale", "status"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    volumes:
+      - table-royale-tailscale-state:/var/lib/tailscale
+      - ./tailscale/config:/etc/tailscale:ro,Z
+
+volumes:
+  table-royale-tailscale-state:
+  table-royale-db:
+
+x-pm3:
+  table-royale:
+    required_services: [app]

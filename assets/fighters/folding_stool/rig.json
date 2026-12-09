@@ -1,0 +1,208 @@
+{
+  "id": "folding_stool",
+  "name": "Folding Stool",
+  "archetype": "Flap Wings",
+  "description": "Nimble wooden camp stool with twin hinged folding seat wings that clap and launch.",
+  "accent_color": [
+    0.74,
+    0.58,
+    0.38
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2618,
+      -0.2215,
+      0.2714
+    ],
+    [
+      0.2618,
+      -0.2215,
+      0.2714
+    ],
+    [
+      -0.2618,
+      -0.2215,
+      -0.2714
+    ],
+    [
+      0.2618,
+      -0.2215,
+      -0.2714
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.2315,
+        -0.0
+      ],
+      "half_extents": [
+        0.2819,
+        0.2315,
+        0.3392
+      ],
+      "mass": 10.92,
+      "friction": 0.6,
+      "restitution": 0.18,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.18,
+      "collider_shape": "box"
+    },
+    {
+      "id": "wing_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.1634,
+        0.5055,
+        0.0084
+      ],
+      "half_extents": [
+        0.1634,
+        0.0425,
+        0.3072
+      ],
+      "mass": 1.6,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 48.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "wing_r",
+      "is_core": false,
+      "initial_pos": [
+        0.1635,
+        0.5055,
+        0.0115
+      ],
+      "half_extents": [
+        0.1635,
+        0.0425,
+        0.3074
+      ],
+      "mass": 1.6,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 48.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.1064,
+        0.1942
+      ],
+      "half_extents": [
+        0.1723,
+        0.025,
+        0.025
+      ],
+      "mass": 0.48,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "wing_l",
+      "parent": "core",
+      "child": "wing_l",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "parent_anchor": [
+        -0.01,
+        0.2315,
+        -0.0
+      ],
+      "child_anchor": [
+        0.1534,
+        -0.0425,
+        -0.0084
+      ],
+      "limits": [
+        -0.35,
+        1.35
+      ],
+      "max_force": 195.0,
+      "stiffness": 270.0,
+      "damping": 3.4,
+      "max_speed": 8.0,
+      "break_hp": 48.0
+    },
+    {
+      "name": "wing_r",
+      "parent": "core",
+      "child": "wing_r",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "parent_anchor": [
+        0.01,
+        0.2315,
+        -0.0
+      ],
+      "child_anchor": [
+        -0.1535,
+        -0.0425,
+        -0.0115
+      ],
+      "limits": [
+        -1.35,
+        0.35
+      ],
+      "max_force": 195.0,
+      "stiffness": 270.0,
+      "damping": 3.4,
+      "max_speed": 8.0,
+      "break_hp": 48.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0,
+        -0.1251,
+        0.1942
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    }
+  ]
+}

@@ -1,0 +1,508 @@
+{
+  "id": "step_ladder",
+  "name": "Step Ladder",
+  "archetype": "Scissor Frame",
+  "description": "Folding wooden A-frame step-ladder that kicks and scissors rivals with its hinged rear legs.",
+  "accent_color": [
+    0.72,
+    0.56,
+    0.36
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.1629,
+      -0.5171,
+      0.1262
+    ],
+    [
+      0.159,
+      -0.5171,
+      0.1262
+    ],
+    [
+      -0.1629,
+      -0.5171,
+      -0.1146
+    ],
+    [
+      0.159,
+      -0.5171,
+      -0.1146
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0019,
+        0.5271,
+        0.0946
+      ],
+      "half_extents": [
+        0.1778,
+        0.5255,
+        0.2121
+      ],
+      "mass": 8.3,
+      "friction": 0.6,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.18,
+      "collider_shape": "box"
+    },
+    {
+      "id": "back_legs",
+      "is_core": false,
+      "initial_pos": [
+        0.0019,
+        0.4739,
+        -0.1684
+      ],
+      "half_extents": [
+        0.1791,
+        0.4739,
+        0.1384
+      ],
+      "mass": 3.4,
+      "friction": 0.5,
+      "restitution": 0.18,
+      "joint_hp": 62.0,
+      "weapon_mult": 2.1,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        1.059,
+        -0.0822
+      ],
+      "half_extents": [
+        0.1916,
+        0.025,
+        0.0697
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.0012,
+        0.6944,
+        0.055
+      ],
+      "half_extents": [
+        0.1554,
+        0.025,
+        0.0615
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        0.0026,
+        0.875,
+        0.012
+      ],
+      "half_extents": [
+        0.1547,
+        0.025,
+        0.042
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_4",
+      "is_core": false,
+      "initial_pos": [
+        0.0023,
+        0.1467,
+        0.2265
+      ],
+      "half_extents": [
+        0.1546,
+        0.025,
+        0.0587
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_5",
+      "is_core": false,
+      "initial_pos": [
+        0.0022,
+        0.3318,
+        0.1779
+      ],
+      "half_extents": [
+        0.1541,
+        0.025,
+        0.0575
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_6",
+      "is_core": false,
+      "initial_pos": [
+        0.003,
+        0.5105,
+        0.1078
+      ],
+      "half_extents": [
+        0.154,
+        0.025,
+        0.0573
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_7",
+      "is_core": false,
+      "initial_pos": [
+        0.1756,
+        0.8177,
+        -0.0066
+      ],
+      "half_extents": [
+        0.025,
+        0.0649,
+        0.025
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_8",
+      "is_core": false,
+      "initial_pos": [
+        -0.1718,
+        0.8177,
+        -0.0066
+      ],
+      "half_extents": [
+        0.025,
+        0.0649,
+        0.025
+      ],
+      "mass": 0.51,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "back_legs",
+      "parent": "core",
+      "child": "back_legs",
+      "kind": "revolute",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0019,
+        0.4207,
+        -0.1146
+      ],
+      "child_anchor": [
+        -0.0019,
+        0.4739,
+        0.1484
+      ],
+      "limits": [
+        -0.75,
+        0.65
+      ],
+      "max_force": 225.0,
+      "stiffness": 295.0,
+      "damping": 4.2,
+      "max_speed": 8.0,
+      "break_hp": 62.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0019,
+        0.5319,
+        -0.1768
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0007,
+        0.1673,
+        -0.0396
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0006,
+        0.3479,
+        -0.0826
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_4",
+      "parent": "core",
+      "child": "piece_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0004,
+        -0.3804,
+        0.1319
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    },
+    {
+      "name": "piece_5",
+      "parent": "core",
+      "child": "piece_5",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0003,
+        -0.1953,
+        0.0833
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_6",
+      "parent": "core",
+      "child": "piece_6",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.001,
+        -0.0166,
+        0.0132
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_7",
+      "parent": "core",
+      "child": "piece_7",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1736,
+        0.2907,
+        -0.1012
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_8",
+      "parent": "core",
+      "child": "piece_8",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1738,
+        0.2907,
+        -0.1012
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    }
+  ]
+}

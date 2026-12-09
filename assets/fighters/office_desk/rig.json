@@ -1,0 +1,508 @@
+{
+  "id": "office_desk",
+  "name": "Office Desk",
+  "archetype": "Sliding Pistons",
+  "description": "Heavy steel executive desk with pneumatic drawers and breakable trays.",
+  "accent_color": [
+    0.48,
+    0.56,
+    0.62
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.6336,
+      -0.2735,
+      0.2882
+    ],
+    [
+      0.6336,
+      -0.2735,
+      0.2882
+    ],
+    [
+      -0.6336,
+      -0.2735,
+      -0.2665
+    ],
+    [
+      0.6336,
+      -0.2735,
+      -0.2665
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.2835,
+        -0.0108
+      ],
+      "half_extents": [
+        0.72,
+        0.2835,
+        0.3301
+      ],
+      "mass": 24.0,
+      "friction": 0.55,
+      "restitution": 0.14,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.12,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_r1",
+      "is_core": false,
+      "initial_pos": [
+        0.5169,
+        0.4545,
+        0.0607
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 1.9,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 58.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_r2",
+      "is_core": false,
+      "initial_pos": [
+        0.5176,
+        0.3369,
+        0.0595
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 1.9,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 58.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_l1",
+      "is_core": false,
+      "initial_pos": [
+        -0.5168,
+        0.4523,
+        0.0593
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 1.9,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 58.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "drawer_l2",
+      "is_core": false,
+      "initial_pos": [
+        -0.5168,
+        0.335,
+        0.0574
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 1.9,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 58.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "side_bin_1",
+      "is_core": false,
+      "initial_pos": [
+        0.5168,
+        0.218,
+        0.0574
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 20.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "side_bin_2",
+      "is_core": false,
+      "initial_pos": [
+        -0.5168,
+        0.218,
+        0.0574
+      ],
+      "half_extents": [
+        0.1481,
+        0.0583,
+        0.2803
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 24.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "desk_tray",
+      "is_core": false,
+      "initial_pos": [
+        -0.5169,
+        0.5321,
+        0.1142
+      ],
+      "half_extents": [
+        0.1488,
+        0.025,
+        0.1987
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 28.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.0,
+        0.3379,
+        -0.0049
+      ],
+      "half_extents": [
+        0.7084,
+        0.2045,
+        0.3124
+      ],
+      "mass": 1.1,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.5169,
+        0.5321,
+        0.1124
+      ],
+      "half_extents": [
+        0.1488,
+        0.025,
+        0.1987
+      ],
+      "mass": 1.1,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "drawer_r1",
+      "parent": "core",
+      "child": "drawer_r1",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        0.5169,
+        0.171,
+        0.0108
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0607
+      ],
+      "limits": [
+        -0.005,
+        0.3252
+      ],
+      "max_force": 210.0,
+      "stiffness": 680.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "drawer_r2",
+      "parent": "core",
+      "child": "drawer_r2",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        0.5176,
+        0.0534,
+        0.0108
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0595
+      ],
+      "limits": [
+        -0.005,
+        0.3252
+      ],
+      "max_force": 210.0,
+      "stiffness": 680.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "drawer_l1",
+      "parent": "core",
+      "child": "drawer_l1",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        -0.5168,
+        0.1688,
+        0.0108
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0593
+      ],
+      "limits": [
+        -0.005,
+        0.3252
+      ],
+      "max_force": 210.0,
+      "stiffness": 680.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "drawer_l2",
+      "parent": "core",
+      "child": "drawer_l2",
+      "kind": "prismatic",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "parent_anchor": [
+        -0.5168,
+        0.0515,
+        0.0108
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0574
+      ],
+      "limits": [
+        -0.005,
+        0.3252
+      ],
+      "max_force": 210.0,
+      "stiffness": 680.0,
+      "damping": 20.0,
+      "max_speed": 8.0,
+      "break_hp": 58.0
+    },
+    {
+      "name": "side_bin_1",
+      "parent": "core",
+      "child": "side_bin_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.5168,
+        -0.0655,
+        0.0682
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 20.0
+    },
+    {
+      "name": "side_bin_2",
+      "parent": "core",
+      "child": "side_bin_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.5168,
+        -0.0655,
+        0.0682
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 24.0
+    },
+    {
+      "name": "desk_tray",
+      "parent": "core",
+      "child": "desk_tray",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.5169,
+        0.2486,
+        0.125
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 28.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        0.0544,
+        0.006
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.5169,
+        0.2486,
+        0.1232
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    }
+  ]
+}

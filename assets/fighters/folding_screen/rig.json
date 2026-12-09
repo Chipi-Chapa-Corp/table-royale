@@ -1,0 +1,158 @@
+{
+  "id": "folding_screen",
+  "name": "Folding Screen",
+  "archetype": "Wing Clapper",
+  "description": "Ornate hinged room divider that sweeps and claps opponents with its wide folding wing.",
+  "accent_color": [
+    0.72,
+    0.34,
+    0.28
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.1764,
+      -0.503,
+      0.1632
+    ],
+    [
+      0.1764,
+      -0.503,
+      0.1632
+    ],
+    [
+      -0.1764,
+      -0.503,
+      -0.1632
+    ],
+    [
+      0.1764,
+      -0.503,
+      -0.1632
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.1977,
+        0.513,
+        0.0974
+      ],
+      "half_extents": [
+        0.2164,
+        0.513,
+        0.15
+      ],
+      "mass": 15.81,
+      "friction": 0.4,
+      "restitution": 0.14,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "wing_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.2121,
+        0.513,
+        -0.0029
+      ],
+      "half_extents": [
+        0.2019,
+        0.513,
+        0.1177
+      ],
+      "mass": 4.2,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 68.0,
+      "weapon_mult": 2.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.2006,
+        0.1646,
+        0.1
+      ],
+      "half_extents": [
+        0.2015,
+        0.063,
+        0.025
+      ],
+      "mass": 0.69,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "wing_l",
+      "parent": "core",
+      "child": "wing_l",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2079,
+        0.0,
+        -0.0
+      ],
+      "child_anchor": [
+        0.2019,
+        0.0,
+        0.1003
+      ],
+      "limits": [
+        -1.35,
+        1.35
+      ],
+      "max_force": 230.0,
+      "stiffness": 290.0,
+      "damping": 4.2,
+      "max_speed": 8.0,
+      "break_hp": 68.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.003,
+        -0.3484,
+        0.0026
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    }
+  ]
+}

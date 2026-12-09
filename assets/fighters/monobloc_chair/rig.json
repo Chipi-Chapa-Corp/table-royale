@@ -1,0 +1,258 @@
+{
+  "id": "monobloc_chair",
+  "name": "Monobloc",
+  "archetype": "Lightweight Jumper",
+  "description": "Patio chair with snap-off backrest halves and armrests over a nimble four-legged stance.",
+  "accent_color": [
+    0.86,
+    0.88,
+    0.92
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2567,
+      -0.2803,
+      0.2332
+    ],
+    [
+      0.2567,
+      -0.2803,
+      0.2332
+    ],
+    [
+      -0.2567,
+      -0.2803,
+      -0.2689
+    ],
+    [
+      0.2567,
+      -0.2803,
+      -0.2689
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.2903,
+        0.0179
+      ],
+      "half_extents": [
+        0.3209,
+        0.2903,
+        0.2959
+      ],
+      "mass": 9.4,
+      "friction": 0.62,
+      "restitution": 0.22,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "backrest_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.1472,
+        0.7303,
+        -0.0655
+      ],
+      "half_extents": [
+        0.1472,
+        0.1496,
+        0.2483
+      ],
+      "mass": 0.75,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 20.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    },
+    {
+      "id": "backrest_r",
+      "is_core": false,
+      "initial_pos": [
+        0.1472,
+        0.7303,
+        -0.0655
+      ],
+      "half_extents": [
+        0.1472,
+        0.1496,
+        0.2483
+      ],
+      "mass": 0.75,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    },
+    {
+      "id": "arm_l",
+      "is_core": false,
+      "initial_pos": [
+        -0.2665,
+        0.5015,
+        0.1932
+      ],
+      "half_extents": [
+        0.0354,
+        0.0792,
+        0.0839
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 17.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    },
+    {
+      "id": "arm_r",
+      "is_core": false,
+      "initial_pos": [
+        0.2665,
+        0.5015,
+        0.1932
+      ],
+      "half_extents": [
+        0.0354,
+        0.0792,
+        0.0839
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 19.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "backrest_l",
+      "parent": "core",
+      "child": "backrest_l",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1472,
+        0.4399,
+        -0.0833
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 20.0
+    },
+    {
+      "name": "backrest_r",
+      "parent": "core",
+      "child": "backrest_r",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1472,
+        0.4399,
+        -0.0833
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.0
+    },
+    {
+      "name": "arm_l",
+      "parent": "core",
+      "child": "arm_l",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2665,
+        0.2112,
+        0.1753
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 17.0
+    },
+    {
+      "name": "arm_r",
+      "parent": "core",
+      "child": "arm_r",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.2665,
+        0.2112,
+        0.1753
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 19.0
+    }
+  ]
+}

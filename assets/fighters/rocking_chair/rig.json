@@ -1,0 +1,448 @@
+{
+  "id": "rocking_chair",
+  "name": "Rocking Chair",
+  "archetype": "Curved Runners",
+  "description": "Bentwood rocking chair resting on two curved runners that genuinely rock back and forth.",
+  "accent_color": [
+    0.7,
+    0.52,
+    0.34
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2423,
+      -0.4624,
+      -0.0001
+    ],
+    [
+      0.242,
+      -0.4624,
+      -0.0001
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0001,
+        0.4724,
+        0.0001
+      ],
+      "half_extents": [
+        0.2769,
+        0.4724,
+        0.396
+      ],
+      "mass": 9.18,
+      "friction": 0.55,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "rocker"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.1582,
+        0.6298,
+        -0.1518
+      ],
+      "half_extents": [
+        0.027,
+        0.2281,
+        0.0566
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.1617,
+        0.6298,
+        -0.1518
+      ],
+      "half_extents": [
+        0.027,
+        0.2281,
+        0.0566
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        0.0017,
+        0.2792,
+        0.2846
+      ],
+      "half_extents": [
+        0.2111,
+        0.025,
+        0.025
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_4",
+      "is_core": false,
+      "initial_pos": [
+        0.2069,
+        0.2115,
+        0.0948
+      ],
+      "half_extents": [
+        0.025,
+        0.025,
+        0.2027
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_5",
+      "is_core": false,
+      "initial_pos": [
+        -0.2035,
+        0.2115,
+        0.0948
+      ],
+      "half_extents": [
+        0.025,
+        0.025,
+        0.2027
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_6",
+      "is_core": false,
+      "initial_pos": [
+        0.2429,
+        0.6527,
+        0.0299
+      ],
+      "half_extents": [
+        0.0935,
+        0.025,
+        0.1835
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_7",
+      "is_core": false,
+      "initial_pos": [
+        -0.2429,
+        0.6527,
+        0.0299
+      ],
+      "half_extents": [
+        0.0935,
+        0.025,
+        0.1835
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_8",
+      "is_core": false,
+      "initial_pos": [
+        0.0017,
+        0.2792,
+        -0.0951
+      ],
+      "half_extents": [
+        0.1707,
+        0.025,
+        0.025
+      ],
+      "mass": 0.57,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1584,
+        0.1574,
+        -0.1519
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1615,
+        0.1574,
+        -0.1519
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0016,
+        -0.1932,
+        0.2845
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_4",
+      "parent": "core",
+      "child": "piece_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.2068,
+        -0.261,
+        0.0947
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    },
+    {
+      "name": "piece_5",
+      "parent": "core",
+      "child": "piece_5",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2037,
+        -0.261,
+        0.0947
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_6",
+      "parent": "core",
+      "child": "piece_6",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.2427,
+        0.1803,
+        0.0298
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_7",
+      "parent": "core",
+      "child": "piece_7",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.243,
+        0.1803,
+        0.0298
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_8",
+      "parent": "core",
+      "child": "piece_8",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0016,
+        -0.1932,
+        -0.0952
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    }
+  ]
+}

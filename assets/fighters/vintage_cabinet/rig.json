@@ -1,0 +1,508 @@
+{
+  "id": "vintage_cabinet",
+  "name": "Hutch Cabinet",
+  "archetype": "Hinged Doors",
+  "description": "Heavy vintage sideboard with four real hinged cupboard doors that swing and slam.",
+  "accent_color": [
+    0.64,
+    0.62,
+    0.56
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.5095,
+      -0.6157,
+      0.1694
+    ],
+    [
+      0.5095,
+      -0.6157,
+      0.1694
+    ],
+    [
+      -0.5095,
+      -0.6157,
+      -0.1573
+    ],
+    [
+      0.5095,
+      -0.6157,
+      -0.1573
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        -0.0,
+        0.6257,
+        -0.006
+      ],
+      "half_extents": [
+        0.5563,
+        0.6257,
+        0.1815
+      ],
+      "mass": 22.9,
+      "friction": 0.62,
+      "restitution": 0.12,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.1,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_fl",
+      "is_core": false,
+      "initial_pos": [
+        -0.3884,
+        0.2735,
+        0.1688
+      ],
+      "half_extents": [
+        0.1092,
+        0.193,
+        0.025
+      ],
+      "mass": 1.25,
+      "friction": 0.5,
+      "restitution": 0.16,
+      "joint_hp": 54.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_ml",
+      "is_core": false,
+      "initial_pos": [
+        -0.1358,
+        0.2735,
+        0.1688
+      ],
+      "half_extents": [
+        0.118,
+        0.193,
+        0.025
+      ],
+      "mass": 1.25,
+      "friction": 0.5,
+      "restitution": 0.16,
+      "joint_hp": 54.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_mr",
+      "is_core": false,
+      "initial_pos": [
+        0.1358,
+        0.2735,
+        0.1688
+      ],
+      "half_extents": [
+        0.118,
+        0.193,
+        0.025
+      ],
+      "mass": 1.25,
+      "friction": 0.5,
+      "restitution": 0.16,
+      "joint_hp": 54.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "door_fr",
+      "is_core": false,
+      "initial_pos": [
+        0.3884,
+        0.2735,
+        0.1688
+      ],
+      "half_extents": [
+        0.1092,
+        0.193,
+        0.025
+      ],
+      "mass": 1.25,
+      "friction": 0.5,
+      "restitution": 0.16,
+      "joint_hp": 54.0,
+      "weapon_mult": 2.0,
+      "collider_shape": "box"
+    },
+    {
+      "id": "upper_panel_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.3439,
+        0.9303,
+        0.0394
+      ],
+      "half_extents": [
+        0.1611,
+        0.1825,
+        0.025
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "upper_panel_2",
+      "is_core": false,
+      "initial_pos": [
+        0.0022,
+        0.9582,
+        0.0394
+      ],
+      "half_extents": [
+        0.1638,
+        0.2103,
+        0.025
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 26.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "upper_panel_3",
+      "is_core": false,
+      "initial_pos": [
+        0.3439,
+        0.9303,
+        0.0394
+      ],
+      "half_extents": [
+        0.1611,
+        0.1825,
+        0.025
+      ],
+      "mass": 0.95,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 30.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.502,
+        -0.0076
+      ],
+      "half_extents": [
+        0.5661,
+        0.025,
+        0.1791
+      ],
+      "mass": 1.05,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        -0.0016,
+        0.7558,
+        -0.0784
+      ],
+      "half_extents": [
+        0.5317,
+        0.025,
+        0.0977
+      ],
+      "mass": 1.05,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "door_fl",
+      "parent": "core",
+      "child": "door_fl",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.4976,
+        -0.3522,
+        0.1748
+      ],
+      "child_anchor": [
+        -0.1092,
+        -0.0,
+        -0.0
+      ],
+      "limits": [
+        -2.0,
+        0.0
+      ],
+      "max_force": 210.0,
+      "stiffness": 280.0,
+      "damping": 3.2,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "door_ml",
+      "parent": "core",
+      "child": "door_ml",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0175,
+        -0.3522,
+        0.1748
+      ],
+      "child_anchor": [
+        0.1183,
+        -0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        2.0
+      ],
+      "max_force": 210.0,
+      "stiffness": 280.0,
+      "damping": 3.2,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "door_mr",
+      "parent": "core",
+      "child": "door_mr",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0175,
+        -0.3522,
+        0.1748
+      ],
+      "child_anchor": [
+        -0.1183,
+        -0.0,
+        -0.0
+      ],
+      "limits": [
+        -2.0,
+        0.0
+      ],
+      "max_force": 210.0,
+      "stiffness": 280.0,
+      "damping": 3.2,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "door_fr",
+      "parent": "core",
+      "child": "door_fr",
+      "kind": "revolute",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.4976,
+        -0.3522,
+        0.1748
+      ],
+      "child_anchor": [
+        0.1092,
+        -0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        2.0
+      ],
+      "max_force": 210.0,
+      "stiffness": 280.0,
+      "damping": 3.2,
+      "max_speed": 8.0,
+      "break_hp": 54.0
+    },
+    {
+      "name": "upper_panel_1",
+      "parent": "core",
+      "child": "upper_panel_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.3439,
+        0.3045,
+        0.0455
+      ],
+      "child_anchor": [
+        -0.0,
+        -0.0001,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.0
+    },
+    {
+      "name": "upper_panel_2",
+      "parent": "core",
+      "child": "upper_panel_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0022,
+        0.3324,
+        0.0455
+      ],
+      "child_anchor": [
+        0.0,
+        -0.0001,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 26.0
+    },
+    {
+      "name": "upper_panel_3",
+      "parent": "core",
+      "child": "upper_panel_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.3439,
+        0.3045,
+        0.0455
+      ],
+      "child_anchor": [
+        0.0,
+        -0.0001,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 30.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0,
+        -0.1236,
+        -0.0016
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0016,
+        0.1301,
+        -0.0723
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    }
+  ]
+}

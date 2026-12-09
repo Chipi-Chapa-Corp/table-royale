@@ -1,0 +1,208 @@
+{
+  "id": "bar_stool",
+  "name": "Bar Stool",
+  "archetype": "Tall Stool",
+  "description": "Intact four-legged wooden bar stool with a footrest ring and quick pivots.",
+  "accent_color": [
+    0.52,
+    0.34,
+    0.24
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.1765,
+      -0.3851,
+      0.1767
+    ],
+    [
+      0.1787,
+      -0.3851,
+      0.1767
+    ],
+    [
+      -0.1765,
+      -0.3851,
+      -0.1805
+    ],
+    [
+      0.1787,
+      -0.3851,
+      -0.1805
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        -0.0011,
+        0.3951,
+        0.0019
+      ],
+      "half_extents": [
+        0.2545,
+        0.3938,
+        0.2553
+      ],
+      "mass": 13.11,
+      "friction": 0.55,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.0,
+        0.1946,
+        0.0015
+      ],
+      "half_extents": [
+        0.248,
+        0.025,
+        0.248
+      ],
+      "mass": 0.63,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.1946,
+        0.0012
+      ],
+      "half_extents": [
+        0.1861,
+        0.025,
+        0.1861
+      ],
+      "mass": 0.63,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.6774,
+        0.0012
+      ],
+      "half_extents": [
+        0.1861,
+        0.025,
+        0.1861
+      ],
+      "mass": 0.63,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0011,
+        -0.2005,
+        -0.0004
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0011,
+        -0.2005,
+        -0.0007
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0011,
+        0.2823,
+        -0.0007
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    }
+  ]
+}

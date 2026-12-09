@@ -1,0 +1,258 @@
+{
+  "id": "school_desk",
+  "name": "School Desk",
+  "archetype": "Agile Frame",
+  "description": "Tubular steel and birch school desk with breakable desktop slabs and book cubby.",
+  "accent_color": [
+    0.74,
+    0.62,
+    0.38
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.287,
+      -0.4029,
+      0.2308
+    ],
+    [
+      0.287,
+      -0.4029,
+      0.2308
+    ],
+    [
+      -0.287,
+      -0.4029,
+      -0.2095
+    ],
+    [
+      0.287,
+      -0.4029,
+      -0.2095
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        -0.0,
+        0.4129,
+        -0.0107
+      ],
+      "half_extents": [
+        0.3412,
+        0.4129,
+        0.2514
+      ],
+      "mass": 12.6,
+      "friction": 0.55,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.22,
+      "collider_shape": "box"
+    },
+    {
+      "id": "desk_l_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.1708,
+        0.8377,
+        0.0053
+      ],
+      "half_extents": [
+        0.1708,
+        0.025,
+        0.2568
+      ],
+      "mass": 0.9,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "desk_r_1",
+      "is_core": false,
+      "initial_pos": [
+        0.1708,
+        0.8377,
+        0.0053
+      ],
+      "half_extents": [
+        0.1708,
+        0.025,
+        0.2568
+      ],
+      "mass": 0.9,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 24.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "desk_l_2",
+      "is_core": false,
+      "initial_pos": [
+        -0.1662,
+        0.7441,
+        0.0136
+      ],
+      "half_extents": [
+        0.1662,
+        0.0839,
+        0.2296
+      ],
+      "mass": 0.9,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 25.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "desk_r_2",
+      "is_core": false,
+      "initial_pos": [
+        0.1662,
+        0.7441,
+        0.0136
+      ],
+      "half_extents": [
+        0.1662,
+        0.0839,
+        0.2296
+      ],
+      "mass": 0.9,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "desk_l_1",
+      "parent": "core",
+      "child": "desk_l_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1708,
+        0.4248,
+        0.0159
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.0
+    },
+    {
+      "name": "desk_r_1",
+      "parent": "core",
+      "child": "desk_r_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1708,
+        0.4248,
+        0.0159
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 24.0
+    },
+    {
+      "name": "desk_l_2",
+      "parent": "core",
+      "child": "desk_l_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1662,
+        0.3312,
+        0.0243
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 25.0
+    },
+    {
+      "name": "desk_r_2",
+      "parent": "core",
+      "child": "desk_r_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1662,
+        0.3312,
+        0.0243
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    }
+  ]
+}

@@ -1,0 +1,508 @@
+{
+  "id": "barber_chair",
+  "name": "Barber Chair",
+  "archetype": "Hydraulic Swivel",
+  "description": "Vintage cast-iron barber chair with a real 360-degree motorized swivel column.",
+  "accent_color": [
+    0.74,
+    0.3,
+    0.32
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.2498,
+      -0.115,
+      -0.0909
+    ],
+    [
+      0.2257,
+      -0.115,
+      -0.0909
+    ],
+    [
+      -0.012,
+      -0.115,
+      0.1468
+    ],
+    [
+      -0.012,
+      -0.115,
+      -0.3287
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.012,
+        0.125,
+        0.0309
+      ],
+      "half_extents": [
+        0.283,
+        0.125,
+        0.487
+      ],
+      "mass": 15.72,
+      "friction": 0.55,
+      "restitution": 0.14,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.0,
+      "collider_shape": "cylinder"
+    },
+    {
+      "id": "turret",
+      "is_core": false,
+      "initial_pos": [
+        -0.0034,
+        0.7057,
+        -0.213
+      ],
+      "half_extents": [
+        0.2916,
+        0.4557,
+        0.3049
+      ],
+      "mass": 8.25,
+      "friction": 0.45,
+      "restitution": 0.18,
+      "joint_hp": 95.0,
+      "weapon_mult": 1.95,
+      "collider_shape": "box"
+    },
+    {
+      "id": "tpiece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.4183,
+        -0.173
+      ],
+      "half_extents": [
+        0.2782,
+        0.0588,
+        0.2782
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 20.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "tpiece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.5309,
+        -0.1722
+      ],
+      "half_extents": [
+        0.2623,
+        0.0661,
+        0.2623
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 24.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "tpiece_3",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.4394,
+        0.0762
+      ],
+      "half_extents": [
+        0.25,
+        0.1894,
+        0.0428
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 28.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "tpiece_4",
+      "is_core": false,
+      "initial_pos": [
+        -0.228,
+        0.6775,
+        -0.1718
+      ],
+      "half_extents": [
+        0.0337,
+        0.025,
+        0.2145
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 32.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "tpiece_5",
+      "is_core": false,
+      "initial_pos": [
+        0.252,
+        0.6775,
+        -0.1718
+      ],
+      "half_extents": [
+        0.0337,
+        0.025,
+        0.2145
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 36.0,
+      "weapon_mult": 1.25,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.1843,
+        0.0435
+      ],
+      "half_extents": [
+        0.2509,
+        0.0657,
+        0.025
+      ],
+      "mass": 0.76,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.2032,
+        0.066
+      ],
+      "half_extents": [
+        0.1872,
+        0.0468,
+        0.0264
+      ],
+      "mass": 0.76,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        0.012,
+        0.073,
+        0.1635
+      ],
+      "half_extents": [
+        0.186,
+        0.025,
+        0.1038
+      ],
+      "mass": 0.76,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "swivel",
+      "parent": "core",
+      "child": "turret",
+      "kind": "continuous",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.012,
+        0.125,
+        -0.0909
+      ],
+      "child_anchor": [
+        0.0034,
+        -0.4557,
+        0.153
+      ],
+      "limits": [
+        -100.0,
+        100.0
+      ],
+      "max_force": 195.0,
+      "stiffness": 0.0,
+      "damping": 11.0,
+      "max_speed": 13.5,
+      "break_hp": 95.0
+    },
+    {
+      "name": "tpiece_1",
+      "parent": "turret",
+      "child": "tpiece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0154,
+        -0.2874,
+        0.04
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 20.0
+    },
+    {
+      "name": "tpiece_2",
+      "parent": "turret",
+      "child": "tpiece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0154,
+        -0.1748,
+        0.0408
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 24.0
+    },
+    {
+      "name": "tpiece_3",
+      "parent": "turret",
+      "child": "tpiece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0154,
+        -0.2663,
+        0.2892
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 28.0
+    },
+    {
+      "name": "tpiece_4",
+      "parent": "turret",
+      "child": "tpiece_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2246,
+        -0.0282,
+        0.0412
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 32.0
+    },
+    {
+      "name": "tpiece_5",
+      "parent": "turret",
+      "child": "tpiece_5",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.2555,
+        -0.0282,
+        0.0412
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 36.0
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        0.0593,
+        0.0126
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        0.0782,
+        0.0351
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0,
+        -0.052,
+        0.1326
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    }
+  ]
+}

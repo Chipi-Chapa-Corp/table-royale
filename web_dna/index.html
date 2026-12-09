@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06090e" />
+  <title>Table Royale · DNA Lab</title>
+  <link rel="stylesheet" href="./dna.css" />
+</head>
+<body>
+  <canvas id="table_royale_canvas"></canvas>
+
+  <div id="lab-shell" class="lab-shell">
+    <div class="lab-glow"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>TABLE ROYALE</span>
+        <span class="brand-badge">DNA LAB</span>
+      </div>
+      <div class="topbar-right">
+        <div id="policy-pill" class="policy-pill pending">
+          <span class="policy-dot"></span>
+          <span id="policy-pill-text">CHECKING POLICY...</span>
+        </div>
+        <button id="lab-mute-btn" class="icon-btn" type="button" title="Sound" aria-label="Toggle sound"></button>
+      </div>
+    </header>
+
+    <div id="toast-bar" class="toast-bar hidden"></div>
+
+    <main class="lab-grid">
+      <section class="panel sequencer-panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="corner-chip blue">SUBJECT A</span>
+            <h2>Gene Sequencer</h2>
+          </div>
+          <span id="lineage-tag" class="lineage-tag hidden"></span>
+        </div>
+
+        <div id="f0-grid" class="fighter-grid"></div>
+
+        <div class="helix-stage">
+          <canvas id="helix-canvas" width="560" height="176"></canvas>
+          <div class="helix-overlay">
+            <span class="helix-caption">8D EMERGENT GENOME</span>
+            <span id="helix-norm" class="helix-norm">‖z‖ 0.00</span>
+          </div>
+        </div>
+
+        <div id="gene-sliders" class="gene-sliders"></div>
+
+        <div class="tool-row">
+          <button id="btn-rand" class="chip-btn" type="button">Random</button>
+          <button id="btn-mutate" class="chip-btn" type="button">Mutate ±20%</button>
+          <button id="btn-invert" class="chip-btn" type="button">Invert</button>
+          <button id="btn-zero" class="chip-btn" type="button">Zero</button>
+        </div>
+
+        <div class="code-row">
+          <input id="dna-code-input" class="mono-input" type="text" spellcheck="false" autocomplete="off" aria-label="DNA Code" />
+          <button id="btn-apply-code" class="chip-btn" type="button">Apply</button>
+          <button id="btn-copy-code" class="chip-btn accent" type="button">Copy</button>
+        </div>
+
+        <div class="save-row">
+          <input id="spec-name-input" class="text-input" type="text" maxlength="24" placeholder="Specimen name (e.g. Vortex-01)" />
+          <button id="btn-save-spec" class="primary-btn sm" type="button">Save Specimen</button>
+        </div>
+      </section>
+
+      <div class="right-col">
+        <section class="panel combat-panel">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span class="corner-chip red">OPPONENT B</span>
+              <h2>Combat Chamber</h2>
+            </div>
+            <div class="opp-mode-tabs" id="opp-mode-tabs">
+              <button class="seg-btn active" data-opp-mode="zero" type="button">Neutral 0</button>
+              <button class="seg-btn" data-opp-mode="random" type="button">Random DNA</button>
+              <button class="seg-btn" data-opp-mode="mirror" type="button">Mirror</button>
+              <button class="seg-btn" data-opp-mode="specimen" type="button">Specimen</button>
+            </div>
+          </div>
+
+          <div id="f1-grid" class="fighter-grid compact"></div>
+
+          <div id="opp-spec-wrap" class="opp-spec-wrap hidden">
+            <select id="opp-spec-select" class="select-input" aria-label="Opponent Specimen"></select>
+          </div>
+
+          <div class="combat-actions">
+            <button id="btn-fight-3d" class="primary-btn hero" type="button">FIGHT IN 3D</button>
+            <button id="btn-benchmark" class="secondary-btn hero" type="button">BENCHMARK ×8</button>
+          </div>
+
+          <div class="seed-bar">
+            <label class="seed-check">
+              <input id="chk-lock-seed" type="checkbox" />
+              <span>Lock Seed (deterministic A/B compare)</span>
+            </label>
+            <span id="seed-readout" class="seed-readout">#4242</span>
+            <button id="btn-roll-seed" class="chip-btn sm" type="button">Roll</button>
+          </div>
+
+          <div id="bench-card" class="bench-card hidden">
+            <div class="bench-stats" id="bench-stats"></div>
+            <div class="bench-pills" id="bench-pills"></div>
+          </div>
+        </section>
+
+        <section class="panel splice-panel">
+          <div class="panel-head">
+            <h2>Splice Lab</h2>
+            <span class="panel-hint">Cross two specimens into a child genome</span>
+          </div>
+          <div class="splice-controls">
+            <select id="splice-a" class="select-input" aria-label="Parent A"></select>
+            <span class="splice-x">×</span>
+            <select id="splice-b" class="select-input" aria-label="Parent B"></select>
+            <select id="splice-mut" class="select-input mut-sel" aria-label="Mutation rate">
+              <option value="0">0% mut</option>
+              <option value="0.12" selected>12% mut</option>
+              <option value="0.25">25% mut</option>
+              <option value="0.40">40% mut</option>
+            </select>
+            <button id="btn-splice" class="chip-btn accent" type="button">Splice</button>
+          </div>
+        </section>
+
+        <section class="panel rack-panel">
+          <div class="panel-head">
+            <h2>Specimen Rack</h2>
+            <span id="rack-count" class="panel-hint">0 saved</span>
+          </div>
+          <div id="specimen-rack" class="specimen-rack"></div>
+        </section>
+
+        <section class="panel recent-panel">
+          <div class="panel-head">
+            <h2>Recent Lab Bouts</h2>
+            <span class="panel-hint">Click any bout to watch in 3D</span>
+          </div>
+          <div id="recent-list" class="recent-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="watch-loading" class="loading hidden">
+    <div class="loading-mark">TABLE ROYALE · DNA LAB</div>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <div id="watch-loading-sub" class="loading-sub">Simulating combat & loading 3D arena...</div>
+  </div>
+
+  <div id="arena-hud" class="arena-hud hidden">
+    <div id="ko-flash" class="ko-flash"></div>
+    <div id="letterbox-top" class="letterbox top"></div>
+    <div id="letterbox-bot" class="letterbox bot"></div>
+
+    <div id="hud-top" class="hud-top">
+      <div class="hud-side hud-left">
+        <div class="hud-id">
+          <span id="hud-name-0" class="hud-name"></span>
+          <span id="hud-dna-0" class="hud-dna"></span>
+        </div>
+        <div class="hp-track left">
+          <div id="hp-trail-0" class="hp-trail"></div>
+          <div id="hp-fill-0" class="hp-fill blue"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="hud-clock">
+        <div id="hud-timer" class="hud-timer">32</div>
+        <div class="hud-timer-track"><div id="hud-timer-bar" class="hud-timer-bar"></div></div>
+      </div>
+
+      <div class="hud-side hud-right">
+        <div class="hud-id right">
+          <span id="hud-dna-1" class="hud-dna"></span>
+          <span id="hud-name-1" class="hud-name"></span>
+        </div>
+        <div class="hp-track right">
+          <div id="hp-trail-1" class="hp-trail"></div>
+          <div id="hp-fill-1" class="hp-fill red"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup-layer" class="popup-layer"></div>
+
+    <div id="ko-splash" class="ko-splash hidden">
+      <div class="ko-burst"></div>
+      <div class="ko-lines"></div>
+      <div class="ko-stage">
+        <div id="ko-portrait-wrap" class="ko-portrait-wrap hidden">
+          <img id="ko-portrait" alt="" />
+        </div>
+        <div class="ko-copy">
+          <div id="ko-eyebrow" class="ko-eyebrow">FINISH</div>
+          <div id="ko-title" class="ko-title">KNOCKOUT</div>
+          <div id="ko-sub" class="ko-sub"></div>
+        </div>
+      </div>
+      <div id="ko-actions" class="ko-actions hidden">
+        <button id="ko-rematch-btn" class="primary-btn sm" type="button">New Seed Rematch</button>
+        <button id="ko-replay-btn" class="secondary-btn sm" type="button">Replay</button>
+        <button id="ko-back-btn" class="chip-btn" type="button">Back to Lab</button>
+      </div>
+    </div>
+
+    <div id="arena-controls" class="arena-controls">
+      <div class="ctrl-flank">
+        <button id="ctrl-back" class="fab-sm" type="button" title="Back to Lab"></button>
+        <button id="ctrl-replay" class="fab-sm" type="button" title="Restart Replay"></button>
+      </div>
+      <button id="ctrl-play" class="fab-hero" type="button" title="Pause / Play"></button>
+      <div class="ctrl-flank">
+        <button id="ctrl-speed" class="fab-sm mono-val" type="button" title="Speed">1×</button>
+        <button id="ctrl-mute" class="fab-sm" type="button" title="Sound"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./icons.js"></script>
+  <script type="module" src="./dna.js"></script>
+</body>
+</html>

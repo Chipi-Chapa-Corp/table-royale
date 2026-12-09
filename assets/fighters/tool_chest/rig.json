@@ -1,0 +1,508 @@
+{
+  "id": "tool_chest",
+  "name": "Tool Chest",
+  "archetype": "Steel Jaw",
+  "description": "Heavy riveted workshop toolbox with a snapping steel clamshell lid and breakable clasps.",
+  "accent_color": [
+    0.42,
+    0.54,
+    0.58
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.3559,
+      -0.1953,
+      0.1358
+    ],
+    [
+      0.3559,
+      -0.1953,
+      0.1358
+    ],
+    [
+      -0.3559,
+      -0.1953,
+      -0.1771
+    ],
+    [
+      0.3559,
+      -0.1953,
+      -0.1771
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.2053,
+        0.0207
+      ],
+      "half_extents": [
+        0.4044,
+        0.2053,
+        0.1862
+      ],
+      "mass": 16.22,
+      "friction": 0.56,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "lid",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.5847,
+        -0.1494
+      ],
+      "half_extents": [
+        0.3919,
+        0.1845,
+        0.0909
+      ],
+      "mass": 3.6,
+      "friction": 0.46,
+      "restitution": 0.2,
+      "joint_hp": 64.0,
+      "weapon_mult": 2.1,
+      "collider_shape": "box"
+    },
+    {
+      "id": "clasp_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.3969,
+        0.222,
+        0.0243
+      ],
+      "half_extents": [
+        0.025,
+        0.0392,
+        0.0771
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "clasp_2",
+      "is_core": false,
+      "initial_pos": [
+        0.3969,
+        0.222,
+        0.0243
+      ],
+      "half_extents": [
+        0.025,
+        0.0392,
+        0.0771
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 21.5,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "clasp_3",
+      "is_core": false,
+      "initial_pos": [
+        0.0165,
+        0.3572,
+        0.2076
+      ],
+      "half_extents": [
+        0.0326,
+        0.025,
+        0.0326
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 25.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "clasp_4",
+      "is_core": false,
+      "initial_pos": [
+        0.0,
+        0.4289,
+        -0.0406
+      ],
+      "half_extents": [
+        0.3922,
+        0.0575,
+        0.0532
+      ],
+      "mass": 0.55,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 28.5,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_1",
+      "is_core": false,
+      "initial_pos": [
+        -0.0003,
+        0.2156,
+        0.1698
+      ],
+      "half_extents": [
+        0.3594,
+        0.0292,
+        0.0326
+      ],
+      "mass": 0.82,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_2",
+      "is_core": false,
+      "initial_pos": [
+        -0.0003,
+        0.1554,
+        0.1698
+      ],
+      "half_extents": [
+        0.3594,
+        0.0292,
+        0.0326
+      ],
+      "mass": 0.82,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 22.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_3",
+      "is_core": false,
+      "initial_pos": [
+        -0.0003,
+        0.0778,
+        0.1698
+      ],
+      "half_extents": [
+        0.3594,
+        0.0466,
+        0.0326
+      ],
+      "mass": 0.82,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 27.0,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    },
+    {
+      "id": "piece_4",
+      "is_core": false,
+      "initial_pos": [
+        -0.2407,
+        0.2759,
+        0.1698
+      ],
+      "half_extents": [
+        0.119,
+        0.0292,
+        0.0326
+      ],
+      "mass": 0.82,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 31.5,
+      "weapon_mult": 1.05,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "lid",
+      "parent": "core",
+      "child": "lid",
+      "kind": "revolute",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0,
+        0.1949,
+        -0.1862
+      ],
+      "child_anchor": [
+        -0.0,
+        -0.1845,
+        -0.0162
+      ],
+      "limits": [
+        -0.35,
+        1.55
+      ],
+      "max_force": 230.0,
+      "stiffness": 310.0,
+      "damping": 4.0,
+      "max_speed": 8.0,
+      "break_hp": 64.0
+    },
+    {
+      "name": "clasp_1",
+      "parent": "core",
+      "child": "clasp_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.3969,
+        0.0167,
+        0.0036
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "clasp_2",
+      "parent": "core",
+      "child": "clasp_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.3969,
+        0.0167,
+        0.0036
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 21.5
+    },
+    {
+      "name": "clasp_3",
+      "parent": "core",
+      "child": "clasp_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0165,
+        0.1519,
+        0.187
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 25.0
+    },
+    {
+      "name": "clasp_4",
+      "parent": "core",
+      "child": "clasp_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.0,
+        0.2236,
+        -0.0613
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 28.5
+    },
+    {
+      "name": "piece_1",
+      "parent": "core",
+      "child": "piece_1",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0003,
+        0.0103,
+        0.1491
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "piece_2",
+      "parent": "core",
+      "child": "piece_2",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0003,
+        -0.0499,
+        0.1491
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 22.5
+    },
+    {
+      "name": "piece_3",
+      "parent": "core",
+      "child": "piece_3",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.0003,
+        -0.1274,
+        0.1491
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 27.0
+    },
+    {
+      "name": "piece_4",
+      "parent": "core",
+      "child": "piece_4",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.2407,
+        0.0706,
+        0.1491
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 31.5
+    }
+  ]
+}

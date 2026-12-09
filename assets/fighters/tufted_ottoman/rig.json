@@ -1,0 +1,258 @@
+{
+  "id": "tufted_ottoman",
+  "name": "Tufted Ottoman",
+  "archetype": "Compact Striker",
+  "description": "Compact low-center upholstered ottoman whose tufted top cushions burst apart under heavy hits.",
+  "accent_color": [
+    0.68,
+    0.58,
+    0.42
+  ],
+  "core_hp": 120.0,
+  "foot_points": [
+    [
+      -0.3418,
+      -0.2069,
+      0.24
+    ],
+    [
+      0.3418,
+      -0.2069,
+      0.24
+    ],
+    [
+      -0.3418,
+      -0.2069,
+      -0.24
+    ],
+    [
+      0.3418,
+      -0.2069,
+      -0.24
+    ]
+  ],
+  "parts": [
+    {
+      "id": "core",
+      "is_core": true,
+      "initial_pos": [
+        0.0,
+        0.2169,
+        -0.0
+      ],
+      "half_extents": [
+        0.4069,
+        0.2169,
+        0.2857
+      ],
+      "mass": 10.6,
+      "friction": 0.55,
+      "restitution": 0.16,
+      "joint_hp": 60.0,
+      "weapon_mult": 1.2,
+      "collider_shape": "box"
+    },
+    {
+      "id": "cushion_fl",
+      "is_core": false,
+      "initial_pos": [
+        -0.1941,
+        0.499,
+        0.1338
+      ],
+      "half_extents": [
+        0.1941,
+        0.0754,
+        0.1338
+      ],
+      "mass": 0.85,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 18.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "cushion_fr",
+      "is_core": false,
+      "initial_pos": [
+        0.1929,
+        0.499,
+        0.1341
+      ],
+      "half_extents": [
+        0.1929,
+        0.0753,
+        0.1341
+      ],
+      "mass": 0.85,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 21.5,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "cushion_bl",
+      "is_core": false,
+      "initial_pos": [
+        -0.1942,
+        0.4978,
+        -0.1353
+      ],
+      "half_extents": [
+        0.1942,
+        0.0748,
+        0.1353
+      ],
+      "mass": 0.85,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 25.0,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    },
+    {
+      "id": "cushion_br",
+      "is_core": false,
+      "initial_pos": [
+        0.1917,
+        0.4973,
+        -0.1352
+      ],
+      "half_extents": [
+        0.1917,
+        0.0733,
+        0.1352
+      ],
+      "mass": 0.85,
+      "friction": 0.48,
+      "restitution": 0.2,
+      "joint_hp": 28.5,
+      "weapon_mult": 1.15,
+      "collider_shape": "box"
+    }
+  ],
+  "joints": [
+    {
+      "name": "cushion_fl",
+      "parent": "core",
+      "child": "cushion_fl",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1941,
+        0.282,
+        0.1338
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 18.0
+    },
+    {
+      "name": "cushion_fr",
+      "parent": "core",
+      "child": "cushion_fr",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1929,
+        0.282,
+        0.1341
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 21.5
+    },
+    {
+      "name": "cushion_bl",
+      "parent": "core",
+      "child": "cushion_bl",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        -0.1942,
+        0.2808,
+        -0.1353
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 25.0
+    },
+    {
+      "name": "cushion_br",
+      "parent": "core",
+      "child": "cushion_br",
+      "kind": "fixed",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "parent_anchor": [
+        0.1917,
+        0.2803,
+        -0.1352
+      ],
+      "child_anchor": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "max_force": 0.0,
+      "stiffness": 0.0,
+      "damping": 0.0,
+      "max_speed": 8.0,
+      "break_hp": 28.5
+    }
+  ]
+}
