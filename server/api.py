@@ -87,6 +87,38 @@ FIGHTER_NAME = dict(ALL_FIGHTERS)
 FIGHTER_IDS = [fid for fid, _ in ALL_FIGHTERS]
 FIGHTER_SET = set(FIGHTER_IDS)
 
+DNA_DIM = 8
+MAX_UNITS_PER_FIGHTER = 3
+LAB_FIGHTERS = [
+    {"id": "gothic_cabinet", "name": "Gothic Cabinet", "mass": "21.4 kg"},
+    {"id": "wheelchair", "name": "Wheelchair", "mass": "10.6 kg"},
+    {"id": "step_ladder", "name": "Step Ladder", "mass": "8.3 kg"},
+    {"id": "electric_stove", "name": "Electric Stove", "mass": "25.5 kg"},
+]
+LAB_FIGHTER_MAP = {f["id"]: f for f in LAB_FIGHTERS}
+LAB_FIGHTER_IDS = [f["id"] for f in LAB_FIGHTERS]
+LAB_FIGHTER_SET = set(LAB_FIGHTER_IDS)
+
+
+def clamp_dna(vals) -> list[float]:
+    out = [0.0] * DNA_DIM
+    if isinstance(vals, (list, tuple)):
+        for i in range(min(DNA_DIM, len(vals))):
+            try:
+                v = float(vals[i])
+                if v == v:
+                    out[i] = round(max(-1.0, min(1.0, v)), 3)
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def encode_dna_code(fighter_id: str, dna: list[float]) -> str:
+    idx = LAB_FIGHTER_IDS.index(fighter_id) if fighter_id in LAB_FIGHTER_IDS else 0
+    raw = bytes([idx] + [int(round((max(-1.0, min(1.0, v)) + 1.0) * 127.5)) for v in dna])
+    hx = raw.hex().upper()
+    return f"DNA-{hx[0:2]}-{hx[2:6]}-{hx[6:10]}-{hx[10:14]}-{hx[14:18]}"
+
 DB_LOCK = threading.Lock()
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
@@ -262,12 +294,23 @@ def init_db() -> None:
                 created_at INTEGER NOT NULL,
                 expires_at INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS lab_units (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                fighter_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                dna_json TEXT NOT NULL,
+                dna_code TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS idx_fights_status ON fights(status, slot);
             CREATE INDEX IF NOT EXISTS idx_bets_fight ON bets(fight_id);
             CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at);
             CREATE INDEX IF NOT EXISTS idx_identities_user ON user_identities(user_id);
             CREATE INDEX IF NOT EXISTS idx_oauth_states_exp ON oauth_states(expires_at);
             CREATE INDEX IF NOT EXISTS idx_oauth_pending_exp ON oauth_pending(expires_at);
+            CREATE INDEX IF NOT EXISTS idx_lab_units_user ON lab_units(user_id, fighter_id);
             """
         )
         now = int(time.time())
@@ -909,6 +952,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(401, {"error": "Authentication required"})
             return
 
+        if path == "/api/lab/state":
+            self.handle_lab_state(u)
+            return
+
         if path == "/api/state":
             self.handle_state(u)
             return
@@ -966,6 +1013,15 @@ class Handler(BaseHTTPRequestHandler):
             self.handle_unlink(u)
             return
 
+        if path == "/api/lab/units":
+            self.handle_lab_create_unit(u)
+            return
+
+        m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
+        if m_unit:
+            self.handle_lab_update_unit(u, int(m_unit.group(1)))
+            return
+
         m_bet = re.fullmatch(r"/api/fights/(\d+)/bet", path)
         if m_bet:
             self.handle_place_bet(u, int(m_bet.group(1)))
@@ -976,6 +1032,36 @@ class Handler(BaseHTTPRequestHandler):
             self.handle_admin_set_pair(u, int(m_admin.group(1)))
             return
 
+        self.send_json(404, {"error": "Not found"})
+
+    def do_PATCH(self) -> None:
+        if self.headers.get("X-Requested-With") != "TableRoyale":
+            self.send_json(403, {"error": "Missing CSRF header"})
+            return
+        u = self.current_user()
+        if not u:
+            self.send_json(401, {"error": "Authentication required"})
+            return
+        path = urlparse(self.path).path
+        m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
+        if m_unit:
+            self.handle_lab_update_unit(u, int(m_unit.group(1)))
+            return
+        self.send_json(404, {"error": "Not found"})
+
+    def do_DELETE(self) -> None:
+        if self.headers.get("X-Requested-With") != "TableRoyale":
+            self.send_json(403, {"error": "Missing CSRF header"})
+            return
+        u = self.current_user()
+        if not u:
+            self.send_json(401, {"error": "Authentication required"})
+            return
+        path = urlparse(self.path).path
+        m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
+        if m_unit:
+            self.handle_lab_delete_unit(u, int(m_unit.group(1)))
+            return
         self.send_json(404, {"error": "Not found"})
 
     def handle_register(self) -> None:
@@ -1972,6 +2058,153 @@ class Handler(BaseHTTPRequestHandler):
             ],
         )
 
+    def lab_unit_dict(self, r: sqlite3.Row) -> dict:
+        fid = str(r["fighter_id"])
+        meta = LAB_FIGHTER_MAP.get(fid, {"id": fid, "name": FIGHTER_NAME.get(fid, fid), "mass": ""})
+        return {
+            "id": int(r["id"]),
+            "fighter_id": fid,
+            "fighter": meta,
+            "name": str(r["name"]),
+            "dna": json.loads(r["dna_json"]),
+            "dna_code": str(r["dna_code"]),
+            "created_at": int(r["created_at"]),
+            "updated_at": int(r["updated_at"]),
+        }
+
+    def lab_counts(self, conn: sqlite3.Connection, user_id: int) -> dict[str, int]:
+        counts = {fid: 0 for fid in LAB_FIGHTER_IDS}
+        for r in conn.execute(
+            "SELECT fighter_id, COUNT(*) AS cnt FROM lab_units WHERE user_id = ? GROUP BY fighter_id",
+            (user_id,),
+        ).fetchall():
+            fid = str(r["fighter_id"])
+            if fid in counts:
+                counts[fid] = int(r["cnt"])
+        return counts
+
+    def handle_lab_state(self, u: dict) -> None:
+        with DB_LOCK, connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM lab_units WHERE user_id = ? ORDER BY created_at DESC, id DESC",
+                (u["id"],),
+            ).fetchall()
+            counts = self.lab_counts(conn, u["id"])
+        self.send_json(
+            200,
+            {
+                "user": self.user_public_dict(u),
+                "catalog": LAB_FIGHTERS,
+                "max_per_fighter": MAX_UNITS_PER_FIGHTER,
+                "counts": counts,
+                "units": [self.lab_unit_dict(r) for r in rows],
+            },
+        )
+
+    def handle_lab_create_unit(self, u: dict) -> None:
+        if self.headers.get("X-Requested-With") != "TableRoyale":
+            self.send_json(403, {"error": "Missing CSRF header"})
+            return
+        body = self.read_json()
+        if body is None:
+            return
+        fid = str(body.get("fighter_id", "")).strip()
+        if fid not in LAB_FIGHTER_SET:
+            self.send_json(400, {"error": "Unknown lab furniture type."})
+            return
+        raw_name = str(body.get("name", "")).strip()[:28]
+        zero_dna = [0.0] * DNA_DIM
+        code = encode_dna_code(fid, zero_dna)
+        now = int(time.time())
+
+        with DB_LOCK, connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                cnt = int(
+                    conn.execute(
+                        "SELECT COUNT(*) FROM lab_units WHERE user_id = ? AND fighter_id = ?",
+                        (u["id"], fid),
+                    ).fetchone()[0]
+                )
+                if cnt >= MAX_UNITS_PER_FIGHTER:
+                    conn.execute("ROLLBACK")
+                    self.send_json(
+                        409,
+                        {"error": f"Maximum {MAX_UNITS_PER_FIGHTER} units allowed for {LAB_FIGHTER_MAP[fid]['name']}."},
+                    )
+                    return
+                name = raw_name or f"{LAB_FIGHTER_MAP[fid]['name']} {cnt + 1:02d}"
+                cur = conn.execute(
+                    """
+                    INSERT INTO lab_units (user_id, fighter_id, name, dna_json, dna_code, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (u["id"], fid, name, json.dumps(zero_dna), code, now, now),
+                )
+                uid_row = int(cur.lastrowid)
+                row = conn.execute("SELECT * FROM lab_units WHERE id = ?", (uid_row,)).fetchone()
+                counts = self.lab_counts(conn, u["id"])
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+
+        self.send_json(201, {"unit": self.lab_unit_dict(row), "counts": counts})
+
+    def handle_lab_update_unit(self, u: dict, unit_id: int) -> None:
+        if self.headers.get("X-Requested-With") != "TableRoyale":
+            self.send_json(403, {"error": "Missing CSRF header"})
+            return
+        body = self.read_json()
+        if body is None:
+            return
+        now = int(time.time())
+        with DB_LOCK, connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = conn.execute(
+                    "SELECT * FROM lab_units WHERE id = ? AND user_id = ?",
+                    (unit_id, u["id"]),
+                ).fetchone()
+                if not row:
+                    conn.execute("ROLLBACK")
+                    self.send_json(404, {"error": "Specimen not found."})
+                    return
+                fid = str(row["fighter_id"])
+                dna = clamp_dna(body["dna"]) if "dna" in body else json.loads(row["dna_json"])
+                name = str(body.get("name", row["name"])).strip()[:28] or str(row["name"])
+                code = encode_dna_code(fid, dna)
+                conn.execute(
+                    "UPDATE lab_units SET name = ?, dna_json = ?, dna_code = ?, updated_at = ? WHERE id = ?",
+                    (name, json.dumps(dna), code, now, unit_id),
+                )
+                updated = conn.execute("SELECT * FROM lab_units WHERE id = ?", (unit_id,)).fetchone()
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+
+        self.send_json(200, {"unit": self.lab_unit_dict(updated)})
+
+    def handle_lab_delete_unit(self, u: dict, unit_id: int) -> None:
+        with DB_LOCK, connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                cur = conn.execute(
+                    "DELETE FROM lab_units WHERE id = ? AND user_id = ?",
+                    (unit_id, u["id"]),
+                )
+                if cur.rowcount == 0:
+                    conn.execute("ROLLBACK")
+                    self.send_json(404, {"error": "Specimen not found."})
+                    return
+                counts = self.lab_counts(conn, u["id"])
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+        self.send_json(200, {"ok": True, "counts": counts})
+
     def handle_get_asset(self, u: dict, kind: str, fid: str, ext: str) -> None:
         if fid not in FIGHTER_SET:
             self.send_json(404, {"error": "Not found"})
@@ -1980,7 +2213,7 @@ class Handler(BaseHTTPRequestHandler):
             portraits_allowed, models_allowed = get_allowed_assets(conn, u["is_admin"])
 
         if kind == "portrait" and ext == "webp":
-            if fid not in portraits_allowed:
+            if fid not in portraits_allowed and fid not in LAB_FIGHTER_SET:
                 self.send_json(403, {"error": "Asset not active"})
                 return
             path = os.path.join(ASSETS_DIR, "portraits", f"{fid}.webp")

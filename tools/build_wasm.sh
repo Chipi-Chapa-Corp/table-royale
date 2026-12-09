@@ -24,6 +24,7 @@ wasm-bindgen \
 cp web/index.html dist/index.html
 cp web/app.css dist/app.css
 cp web/app.js dist/app.js
+cp web/lab.js dist/lab.js
 cp web/icons.js dist/icons.js
 cp web/sfx/*.mp3 dist/sfx/
 

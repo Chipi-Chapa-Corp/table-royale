@@ -3,7 +3,9 @@ import initWasm, {
   tr_register_fighter_banner,
   tr_register_fighter_glb,
 } from "./viewer.js";
+import { enterLab, initLab, leaveLab } from "./lab.js";
 
+const LAB_ONLY_MODE = true;
 const SETTINGS_KEY = "table_royale_settings_v2";
 const ICONS = window.LUCIDE_ICONS || {};
 const ico = (name) => ICONS[name] || "";
@@ -649,6 +651,7 @@ function showAuthScreen(errorMsg = "") {
   clearInterval(pollTimer);
   clearInterval(countdownTimer);
   setArenaCrowdAmbience(false);
+  leaveLab();
   $("account-modal").classList.add("hidden");
   $("lobby").classList.add("hidden");
   $("arena-hud").classList.add("hidden");
@@ -666,15 +669,20 @@ function showLobbyScreen() {
   screen = "lobby";
   $("auth-screen").classList.add("hidden");
   $("arena-hud").classList.add("hidden");
-  $("lobby").classList.remove("hidden");
   setArenaCrowdAmbience(false);
   updateUserHeader();
-  refreshState(true);
   clearInterval(pollTimer);
+  clearInterval(countdownTimer);
+  if (LAB_ONLY_MODE) {
+    $("lobby").classList.add("hidden");
+    enterLab();
+    return;
+  }
+  $("lobby").classList.remove("hidden");
+  refreshState(true);
   pollTimer = setInterval(() => {
     if (screen === "lobby" && currentUser) refreshState(false);
   }, 4000);
-  clearInterval(countdownTimer);
   countdownTimer = setInterval(tickCountdowns, 500);
 }
 
@@ -1065,6 +1073,7 @@ function wireUI() {
   $("ctrl-play").innerHTML = ico("pause");
   $("user-link-ico").innerHTML = ico("link-2");
   $("account-modal-close").innerHTML = ico("x");
+  initLab(ico);
   document.querySelectorAll("[data-ico]").forEach((el) => {
     el.innerHTML = ico(el.dataset.ico);
   });
