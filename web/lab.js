@@ -11,6 +11,7 @@ let saveTimer = null;
 let dirtyPending = false;
 let toastTimer = null;
 let getIcon = () => "";
+let onFightUnit = null;
 
 const portraitUrl = (fid) => `/api/assets/portrait/${encodeURIComponent(fid)}.webp`;
 
@@ -584,19 +585,37 @@ function renderLabGallery() {
   const hasCapacity = labCatalog.some((f) => (labCounts[f.id] || 0) < maxPerFighter);
 
   const unitCards = labUnits
-    .map(
-      (u) => `
-      <button class="specimen-plate" data-unit-id="${u.id}" type="button">
+    .map((u) => {
+      const cur = u.current_streak || 0;
+      const best = u.best_streak || 0;
+      let streakHtml = "";
+      if (cur > 0 || best > 0) {
+        const parts = [];
+        if (cur > 0) {
+          parts.push(`<span class="streak-pill active" title="Current streak">${getIcon("flame")}<span>${cur}</span></span>`);
+        }
+        if (best > 0) {
+          parts.push(`<span class="streak-pill best" title="Best streak">${getIcon("trophy")}<span>${best}</span></span>`);
+        }
+        streakHtml = `<div class="card-streaks">${parts.join("")}</div>`;
+      }
+      return `
+      <div class="specimen-plate" data-unit-id="${u.id}" role="button" tabindex="0">
         <div class="specimen-light"></div>
         <div class="specimen-pool"></div>
+        ${streakHtml}
         <div class="specimen-figure">
           <img class="specimen-img" src="${portraitUrl(u.fighter_id)}" alt="${escHtml(u.name)}" draggable="false" />
         </div>
         ${renderMicroStrandSvg(u.dna)}
         <span class="specimen-name">${escHtml(u.name)}</span>
-      </button>
-    `
-    )
+        <button class="card-fight-btn" data-fight-id="${u.id}" type="button">
+          ${getIcon("swords")}
+          <span>Fight</span>
+        </button>
+      </div>
+    `;
+    })
     .join("");
 
   const addPlate = hasCapacity
@@ -615,8 +634,26 @@ function renderLabGallery() {
     attachMagnetic3D(el, { maxTilt: 11.5, maxPull: 10, hoverScale: 1.035 });
   });
 
-  grid.querySelectorAll("[data-unit-id]").forEach((btn) => {
-    btn.addEventListener("click", () => openChamber(Number(btn.dataset.unitId)));
+  grid.querySelectorAll("[data-unit-id]").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("[data-fight-id]")) return;
+      openChamber(Number(card.dataset.unitId));
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openChamber(Number(card.dataset.unitId));
+      }
+    });
+  });
+
+  grid.querySelectorAll("[data-fight-id]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const u = labUnits.find((x) => x.id === Number(btn.dataset.fightId));
+      if (u && onFightUnit) onFightUnit(u, syncUnitInLab);
+    });
   });
 
   const addBtn = $("plate-add-unit");
@@ -684,29 +721,38 @@ function activeUnit() {
   return labUnits.find((u) => u.id === activeUnitId) || null;
 }
 
+function syncUnitInLab(updated) {
+  if (!updated) return;
+  const idx = labUnits.findIndex((u) => u.id === updated.id);
+  if (idx >= 0) {
+    Object.assign(labUnits[idx], updated);
+  }
+}
+
+async function flushUnitSave() {
+  if (!dirtyPending) return;
+  clearTimeout(saveTimer);
+  const cur = activeUnit();
+  if (!cur) return;
+  dirtyPending = false;
+  try {
+    const res = await labReq("PATCH", `/api/lab/units/${cur.id}`, { name: cur.name, dna: cur.dna });
+    Object.assign(cur, res.unit);
+  } catch (err) {
+    showLabToast(err.message || "Save failed", true);
+  }
+}
+
 function scheduleUnitSave(immediate = false) {
   const u = activeUnit();
   if (!u) return;
   dirtyPending = true;
   clearTimeout(saveTimer);
 
-  const commit = async () => {
-    const cur = activeUnit();
-    if (!cur) return;
-    const payload = { name: cur.name, dna: cur.dna };
-    dirtyPending = false;
-    try {
-      const res = await labReq("PATCH", `/api/lab/units/${cur.id}`, payload);
-      Object.assign(cur, res.unit);
-    } catch (err) {
-      showLabToast(err.message || "Save failed", true);
-    }
-  };
-
   if (immediate) {
-    commit();
+    flushUnitSave();
   } else {
-    saveTimer = setTimeout(commit, 320);
+    saveTimer = setTimeout(flushUnitSave, 320);
   }
 }
 
@@ -774,16 +820,25 @@ function closeChamber() {
   renderLabGallery();
 }
 
-export function initLab(icoFn) {
+export function initLab(icoFn, fightCallback = null) {
   getIcon = icoFn;
+  onFightUnit = fightCallback;
   $("btn-chamber-back").innerHTML = icoFn("arrow-left");
   $("btn-chamber-delete").innerHTML = icoFn("trash-2");
   $("btn-chamber-code").innerHTML = icoFn("copy");
   $("btn-chamber-paste").innerHTML = icoFn("clipboard-paste");
   $("btn-add-close").innerHTML = icoFn("x");
+  $("ico-chamber-fight").innerHTML = icoFn("swords");
   $("ico-helix-random").innerHTML = icoFn("dices");
   $("ico-helix-mutate").innerHTML = icoFn("sparkles");
   $("ico-helix-zero").innerHTML = icoFn("rotate-ccw");
+
+  $("btn-chamber-fight").addEventListener("click", async () => {
+    const u = activeUnit();
+    if (!u || !onFightUnit) return;
+    await flushUnitSave();
+    onFightUnit(u, syncUnitInLab);
+  });
 
   attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 10, maxPull: 8, hoverScale: 1.025 });
 
@@ -941,6 +996,17 @@ export async function enterLab() {
   } catch (err) {
     showLabToast(err.message || "Unable to load", true);
   }
+}
+
+export function returnToLab() {
+  activeUnitId = null;
+  if (helixEditor) helixEditor.stop();
+  $("lab-stage").classList.remove("hidden");
+  $("dna-chamber").classList.add("hidden");
+  $("add-overlay").classList.add("hidden");
+  $("lab-gallery-view").classList.remove("hidden");
+  $("user-pill").classList.remove("hidden");
+  renderLabGallery();
 }
 
 export function leaveLab() {

@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import defaultdict, deque
+from collections import OrderedDict, defaultdict, deque
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -25,6 +25,7 @@ DB_PATH = os.environ.get("DB_PATH", "/data/table_royale.db")
 PORT = int(os.environ.get("API_PORT", "8081"))
 RUNNER_BIN = os.environ.get("RUNNER_BIN", "/app/arena_runner")
 ASSETS_DIR = os.environ.get("ASSETS_DIR", "/app/assets")
+DNA_POLICY_PATH = os.environ.get("DNA_POLICY_PATH", os.path.join(ASSETS_DIR, "policies", "dna_4fighters.json"))
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip().lower()
 COUNTDOWN_SECS = max(5, int(os.environ.get("BET_COUNTDOWN_SECS", "300")))
 SINGLE_BET_COUNTDOWN_SECS = max(COUNTDOWN_SECS, int(os.environ.get("BET_COUNTDOWN_SINGLE_SECS", "900")))
@@ -122,6 +123,9 @@ def encode_dna_code(fighter_id: str, dna: list[float]) -> str:
 DB_LOCK = threading.Lock()
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+LAB_REPLAY_LOCK = threading.Lock()
+LAB_REPLAYS: OrderedDict[str, tuple[int, bytes]] = OrderedDict()
+MAX_LAB_REPLAYS = 64
 
 
 def check_rate_limit(key: str, limit: int, window_secs: float) -> bool:
@@ -301,6 +305,8 @@ def init_db() -> None:
                 name TEXT NOT NULL,
                 dna_json TEXT NOT NULL,
                 dna_code TEXT NOT NULL,
+                current_streak INTEGER NOT NULL DEFAULT 0,
+                best_streak INTEGER NOT NULL DEFAULT 0,
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL
             );
@@ -313,6 +319,11 @@ def init_db() -> None:
             CREATE INDEX IF NOT EXISTS idx_lab_units_user ON lab_units(user_id, fighter_id);
             """
         )
+        lab_cols = {r["name"] for r in conn.execute("PRAGMA table_info(lab_units)").fetchall()}
+        if "current_streak" not in lab_cols:
+            conn.execute("ALTER TABLE lab_units ADD COLUMN current_streak INTEGER NOT NULL DEFAULT 0")
+        if "best_streak" not in lab_cols:
+            conn.execute("ALTER TABLE lab_units ADD COLUMN best_streak INTEGER NOT NULL DEFAULT 0")
         now = int(time.time())
         # Recover any fight interrupted mid-run by a container restart
         conn.execute(
@@ -964,6 +975,11 @@ class Handler(BaseHTTPRequestHandler):
             self.handle_leaderboard(u)
             return
 
+        m_lab_rep = re.fullmatch(r"/api/lab/replays/([A-Za-z0-9_-]{16,64})", path)
+        if m_lab_rep:
+            self.handle_lab_replay(u, m_lab_rep.group(1))
+            return
+
         m_rep = re.fullmatch(r"/api/fights/(\d+)/replay", path)
         if m_rep:
             self.handle_get_replay(int(m_rep.group(1)))
@@ -1017,6 +1033,11 @@ class Handler(BaseHTTPRequestHandler):
             self.handle_lab_create_unit(u)
             return
 
+        m_unit_fight = re.fullmatch(r"/api/lab/units/(\d+)/fight", path)
+        if m_unit_fight:
+            self.handle_lab_fight(u, int(m_unit_fight.group(1)))
+            return
+
         m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
         if m_unit:
             self.handle_lab_update_unit(u, int(m_unit.group(1)))
@@ -1043,6 +1064,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(401, {"error": "Authentication required"})
             return
         path = urlparse(self.path).path
+        m_unit_fight = re.fullmatch(r"/api/lab/units/(\d+)/fight", path)
+        if m_unit_fight:
+            self.handle_lab_fight(u, int(m_unit_fight.group(1)))
+            return
+
         m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
         if m_unit:
             self.handle_lab_update_unit(u, int(m_unit.group(1)))
@@ -1058,6 +1084,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(401, {"error": "Authentication required"})
             return
         path = urlparse(self.path).path
+        m_unit_fight = re.fullmatch(r"/api/lab/units/(\d+)/fight", path)
+        if m_unit_fight:
+            self.handle_lab_fight(u, int(m_unit_fight.group(1)))
+            return
+
         m_unit = re.fullmatch(r"/api/lab/units/(\d+)", path)
         if m_unit:
             self.handle_lab_delete_unit(u, int(m_unit.group(1)))
@@ -2068,6 +2099,8 @@ class Handler(BaseHTTPRequestHandler):
             "name": str(r["name"]),
             "dna": json.loads(r["dna_json"]),
             "dna_code": str(r["dna_code"]),
+            "current_streak": int(r["current_streak"]),
+            "best_streak": int(r["best_streak"]),
             "created_at": int(r["created_at"]),
             "updated_at": int(r["updated_at"]),
         }
@@ -2205,6 +2238,147 @@ class Handler(BaseHTTPRequestHandler):
                 raise
         self.send_json(200, {"ok": True, "counts": counts})
 
+    def handle_lab_fight(self, u: dict, unit_id: int) -> None:
+        if self.headers.get("X-Requested-With") != "TableRoyale":
+            self.send_json(403, {"error": "Missing CSRF header"})
+            return
+        if not check_rate_limit(f"lab_fight:{u['id']}", 40, 60.0):
+            self.send_json(429, {"error": "Slow down."})
+            return
+
+        with DB_LOCK, connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM lab_units WHERE id = ? AND user_id = ?",
+                (unit_id, u["id"]),
+            ).fetchone()
+        if not row:
+            self.send_json(404, {"error": "Specimen not found."})
+            return
+
+        unit_fid = str(row["fighter_id"])
+        unit_dna = clamp_dna(json.loads(row["dna_json"]))
+        opp_fid = secrets.choice(LAB_FIGHTER_IDS)
+        opp_dna = [round(secrets.randbelow(2001) / 1000.0 - 1.0, 2) for _ in range(DNA_DIM)]
+        opp_dna_code = encode_dna_code(opp_fid, opp_dna)
+        seed = secrets.randbits(63)
+
+        dna0_csv = ",".join(f"{v:.3f}" for v in unit_dna)
+        dna1_csv = ",".join(f"{v:.3f}" for v in opp_dna)
+
+        with tempfile.NamedTemporaryFile(suffix=".trrep", delete=False) as tf:
+            tmp_path = tf.name
+        try:
+            cmd = [
+                RUNNER_BIN,
+                unit_fid,
+                opp_fid,
+                str(seed),
+                tmp_path,
+                "--dna0",
+                dna0_csv,
+                "--dna1",
+                dna1_csv,
+            ]
+            if os.path.isfile(DNA_POLICY_PATH):
+                cmd.extend(["--policy", DNA_POLICY_PATH])
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
+            if proc.returncode != 0:
+                self.send_json(500, {"error": f"Fight simulation failed ({proc.returncode})"})
+                return
+            summary = json.loads(proc.stdout.strip().splitlines()[-1])
+            with open(tmp_path, "rb") as f:
+                replay_gz = gzip.compress(f.read(), compresslevel=6)
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+        winner = summary.get("winner")
+        won = winner == 0
+        lost = winner == 1
+        now = int(time.time())
+
+        with DB_LOCK, connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                cur_row = conn.execute(
+                    "SELECT * FROM lab_units WHERE id = ? AND user_id = ?",
+                    (unit_id, u["id"]),
+                ).fetchone()
+                if not cur_row:
+                    conn.execute("ROLLBACK")
+                    self.send_json(404, {"error": "Specimen not found."})
+                    return
+                prev_cur = int(cur_row["current_streak"])
+                prev_best = int(cur_row["best_streak"])
+                if won:
+                    new_cur = prev_cur + 1
+                    new_best = max(prev_best, new_cur)
+                elif lost:
+                    new_cur = 0
+                    new_best = prev_best
+                else:
+                    new_cur = prev_cur
+                    new_best = prev_best
+                conn.execute(
+                    "UPDATE lab_units SET current_streak = ?, best_streak = ?, updated_at = ? WHERE id = ?",
+                    (new_cur, new_best, now, unit_id),
+                )
+                updated = conn.execute("SELECT * FROM lab_units WHERE id = ?", (unit_id,)).fetchone()
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+
+        token = secrets.token_urlsafe(18)
+        with LAB_REPLAY_LOCK:
+            LAB_REPLAYS[token] = (u["id"], replay_gz)
+            while len(LAB_REPLAYS) > MAX_LAB_REPLAYS:
+                LAB_REPLAYS.popitem(last=False)
+
+        self.send_json(
+            200,
+            {
+                "unit": self.lab_unit_dict(updated),
+                "opponent": {
+                    "fighter_id": opp_fid,
+                    "fighter": LAB_FIGHTER_MAP[opp_fid],
+                    "dna": opp_dna,
+                    "dna_code": opp_dna_code,
+                },
+                "result": {
+                    "winner": winner,
+                    "won": won,
+                    "reason": str(summary.get("reason") or "FINISH"),
+                    "duration": round(float(summary.get("duration") or 0.0), 1),
+                    "seed": int(summary.get("seed") or seed),
+                },
+                "streak": {
+                    "current": new_cur,
+                    "best": new_best,
+                    "is_new_best": bool(won and new_cur > prev_best),
+                },
+                "replay_url": f"/api/lab/replays/{token}",
+            },
+        )
+
+    def handle_lab_replay(self, u: dict, token: str) -> None:
+        with LAB_REPLAY_LOCK:
+            item = LAB_REPLAYS.get(token)
+        if not item or item[0] != u["id"]:
+            self.send_json(404, {"error": "Replay unavailable"})
+            return
+        self.send_bytes(
+            200,
+            item[1],
+            "application/octet-stream",
+            extra_headers=[
+                ("Content-Encoding", "gzip"),
+                ("Cache-Control", "private, max-age=300"),
+            ],
+        )
+
     def handle_get_asset(self, u: dict, kind: str, fid: str, ext: str) -> None:
         if fid not in FIGHTER_SET:
             self.send_json(404, {"error": "Not found"})
@@ -2219,13 +2393,13 @@ class Handler(BaseHTTPRequestHandler):
             path = os.path.join(ASSETS_DIR, "portraits", f"{fid}.webp")
             ctype = "image/webp"
         elif kind == "fighter" and ext == "glb":
-            if fid not in models_allowed:
+            if fid not in models_allowed and fid not in LAB_FIGHTER_SET:
                 self.send_json(403, {"error": "Model not unlocked"})
                 return
             path = os.path.join(ASSETS_DIR, "fighters", fid, "model.glb")
             ctype = "model/gltf-binary"
         elif kind == "banner" and ext == "jpg":
-            if fid not in models_allowed:
+            if fid not in models_allowed and fid not in LAB_FIGHTER_SET:
                 self.send_json(403, {"error": "Banner not unlocked"})
                 return
             path = os.path.join(ASSETS_DIR, "banners", f"{fid}.jpg")

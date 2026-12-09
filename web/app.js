@@ -3,7 +3,7 @@ import initWasm, {
   tr_register_fighter_banner,
   tr_register_fighter_glb,
 } from "./viewer.js";
-import { enterLab, initLab, leaveLab } from "./lab.js";
+import { enterLab, initLab, leaveLab, returnToLab } from "./lab.js";
 
 const LAB_ONLY_MODE = true;
 const SETTINGS_KEY = "table_royale_settings_v2";
@@ -372,6 +372,8 @@ const uploadedGlbs = new Set();
 const uploadedBanners = new Set();
 let pollTimer = null;
 let countdownTimer = null;
+let activeLabMatch = null;
+let labMatchLaunching = false;
 
 const portraitUrl = (fid) => `/api/assets/portrait/${encodeURIComponent(fid)}.webp`;
 const speedLabel = (s) => (Math.abs(s - 1.0) < 0.05 ? "1×" : `${s.toFixed(1)}×`);
@@ -651,6 +653,8 @@ function showAuthScreen(errorMsg = "") {
   clearInterval(pollTimer);
   clearInterval(countdownTimer);
   setArenaCrowdAmbience(false);
+  activeLabMatch = null;
+  $("table_royale_canvas").classList.remove("active");
   leaveLab();
   $("account-modal").classList.add("hidden");
   $("lobby").classList.add("hidden");
@@ -890,6 +894,118 @@ async function refreshLeaderboard() {
 // ---------------------------------------------------------------------------
 // On-Demand Asset Fetch + 3D Server Replay Playback
 // ---------------------------------------------------------------------------
+async function loadReplayAndAssets(replayUrl, fighterIds) {
+  await ensureWasmLoaded();
+  const tasks = [
+    fetch(replayUrl, { credentials: "same-origin" }).then((r) => {
+      if (!r.ok) throw new Error("Failed to load replay");
+      return r.arrayBuffer();
+    }),
+  ];
+
+  for (const fid of new Set(fighterIds)) {
+    if (!uploadedGlbs.has(fid)) {
+      tasks.push(
+        fetch(`/api/assets/fighter/${encodeURIComponent(fid)}.glb`, { credentials: "same-origin" })
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((ab) => {
+            if (ab) {
+              tr_register_fighter_glb(fid, new Uint8Array(ab));
+              uploadedGlbs.add(fid);
+            }
+          })
+      );
+    }
+    if (!uploadedBanners.has(fid)) {
+      tasks.push(
+        fetch(`/api/assets/banner/${encodeURIComponent(fid)}.jpg`, { credentials: "same-origin" })
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((ab) => {
+            if (ab) {
+              tr_register_fighter_banner(fid, new Uint8Array(ab));
+              uploadedBanners.add(fid);
+            }
+          })
+      );
+    }
+  }
+
+  const [replayBuf] = await Promise.all(tasks);
+  return replayBuf;
+}
+
+function enterArenaPlayback(name0, name1, replayBuf, primaryLabel, secondaryLabel) {
+  screen = "arena";
+  arenaPaused = false;
+  lastRenderedPaused = null;
+  $("lab-stage").classList.add("hidden");
+  $("lobby").classList.add("hidden");
+  $("table_royale_canvas").classList.add("active");
+  $("arena-hud").classList.remove("hidden");
+  $("ko-splash").classList.add("hidden");
+  $("ko-actions").classList.add("hidden");
+  $("ko-streak").classList.add("hidden");
+  $("letterbox-top").classList.remove("open");
+  $("letterbox-bot").classList.remove("open");
+  $("hud-top").classList.remove("dimmed");
+  $("arena-controls").classList.remove("hidden-cutscene");
+
+  $("hud-name-0").textContent = name0;
+  $("hud-name-1").textContent = name1;
+  $("hp-fill-0").style.width = "100%";
+  $("hp-trail-0").style.width = "100%";
+  $("hp-fill-1").style.width = "100%";
+  $("hp-trail-1").style.width = "100%";
+  $("hp-fill-0").classList.remove("low");
+  $("hp-fill-1").classList.remove("low");
+  $("ko-primary-btn").textContent = primaryLabel;
+  $("ko-secondary-btn").textContent = secondaryLabel;
+
+  syncControls();
+  pushCmd({ cmd: "set_speed", speed: settings.sim_speed });
+  pushCmd({ cmd: "set_muted", muted: settings.muted });
+  tr_load_replay(new Uint8Array(replayBuf));
+  setArenaCrowdAmbience(true);
+}
+
+async function startLabMatch(unit, onUnitUpdated) {
+  if (!unit || labMatchLaunching) return;
+  labMatchLaunching = true;
+  ensureAudio();
+  $("watch-loading").classList.remove("hidden");
+  $("watch-loading-sub").textContent = `${unit.name} · Finding opponent...`;
+
+  try {
+    const data = await apiPost(`/api/lab/units/${unit.id}/fight`, {});
+    if (onUnitUpdated && data.unit) onUnitUpdated(data.unit);
+    $("watch-loading-sub").textContent = `${data.unit.name} vs ${data.opponent.fighter.name}`;
+
+    const replayBuf = await loadReplayAndAssets(data.replay_url, [
+      data.unit.fighter_id,
+      data.opponent.fighter_id,
+    ]);
+    activeLabMatch = { ...data, onUnitUpdated };
+    enterArenaPlayback(
+      data.unit.name,
+      data.opponent.fighter.name,
+      replayBuf,
+      "Next Match",
+      "Return to Lab"
+    );
+  } catch (err) {
+    const toast = $("lab-toast");
+    if (toast) {
+      toast.textContent = err.message || "Unable to start fight";
+      toast.classList.add("err");
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+  } finally {
+    $("watch-loading").classList.add("hidden");
+    labMatchLaunching = false;
+  }
+}
+
 async function watchCompletedFight(fightId) {
   const fight = appState.recent.find((f) => f.id === fightId);
   if (!fight) return;
@@ -899,71 +1015,18 @@ async function watchCompletedFight(fightId) {
   $("watch-loading-sub").textContent = `Loading ${fight.fighter0.name} vs ${fight.fighter1.name}...`;
 
   try {
-    await ensureWasmLoaded();
-
-    const neededIds = [fight.fighter0.id, fight.fighter1.id];
-    const tasks = [
-      fetch(`/api/fights/${fightId}/replay`, { credentials: "same-origin" }).then((r) => {
-        if (!r.ok) throw new Error("Failed to load replay");
-        return r.arrayBuffer();
-      }),
-    ];
-
-    for (const fid of neededIds) {
-      if (!uploadedGlbs.has(fid)) {
-        tasks.push(
-          fetch(`/api/assets/fighter/${encodeURIComponent(fid)}.glb`, { credentials: "same-origin" })
-            .then((r) => (r.ok ? r.arrayBuffer() : null))
-            .then((ab) => {
-              if (ab) {
-                tr_register_fighter_glb(fid, new Uint8Array(ab));
-                uploadedGlbs.add(fid);
-              }
-            })
-        );
-      }
-      if (!uploadedBanners.has(fid)) {
-        tasks.push(
-          fetch(`/api/assets/banner/${encodeURIComponent(fid)}.jpg`, { credentials: "same-origin" })
-            .then((r) => (r.ok ? r.arrayBuffer() : null))
-            .then((ab) => {
-              if (ab) {
-                tr_register_fighter_banner(fid, new Uint8Array(ab));
-                uploadedBanners.add(fid);
-              }
-            })
-        );
-      }
-    }
-
-    const [replayBuf] = await Promise.all(tasks);
-
-    screen = "arena";
-    arenaPaused = false;
-    lastRenderedPaused = null;
-    $("lobby").classList.add("hidden");
-    $("arena-hud").classList.remove("hidden");
-    $("ko-splash").classList.add("hidden");
-    $("ko-actions").classList.add("hidden");
-    $("letterbox-top").classList.remove("open");
-    $("letterbox-bot").classList.remove("open");
-    $("hud-top").classList.remove("dimmed");
-    $("arena-controls").classList.remove("hidden-cutscene");
-
-    $("hud-name-0").textContent = fight.fighter0.name;
-    $("hud-name-1").textContent = fight.fighter1.name;
-    $("hp-fill-0").style.width = "100%";
-    $("hp-trail-0").style.width = "100%";
-    $("hp-fill-1").style.width = "100%";
-    $("hp-trail-1").style.width = "100%";
-    $("hp-fill-0").classList.remove("low");
-    $("hp-fill-1").classList.remove("low");
-
-    syncControls();
-    pushCmd({ cmd: "set_speed", speed: settings.sim_speed });
-    pushCmd({ cmd: "set_muted", muted: settings.muted });
-    tr_load_replay(new Uint8Array(replayBuf));
-    setArenaCrowdAmbience(true);
+    const replayBuf = await loadReplayAndAssets(`/api/fights/${fightId}/replay`, [
+      fight.fighter0.id,
+      fight.fighter1.id,
+    ]);
+    activeLabMatch = null;
+    enterArenaPlayback(
+      fight.fighter0.name,
+      fight.fighter1.name,
+      replayBuf,
+      "Replay",
+      "Back to Fights"
+    );
   } catch (err) {
     alert(err.message || "Unable to load fight replay");
   } finally {
@@ -976,6 +1039,12 @@ function exitArenaToLobby() {
   setArenaCrowdAmbience(false);
   pushCmd({ cmd: "back_to_lobby" });
   $("arena-hud").classList.add("hidden");
+  $("table_royale_canvas").classList.remove("active");
+  if (LAB_ONLY_MODE || activeLabMatch) {
+    activeLabMatch = null;
+    returnToLab();
+    return;
+  }
   $("lobby").classList.remove("hidden");
   refreshState(false);
 }
@@ -1045,17 +1114,54 @@ function onFrame(jsonStr) {
       $("ko-title").textContent = res.reason;
 
       const pWrap = $("ko-portrait-wrap");
-      if (res.winner === 0 || res.winner === 1) {
-        const wId = res.winner === 0 ? s.fighter0_id : s.fighter1_id;
-        const wName = res.winner === 0 ? s.fighter0_name : s.fighter1_name;
-        $("ko-portrait").src = portraitUrl(wId);
-        pWrap.classList.remove("hidden");
-        $("ko-eyebrow").textContent = `${res.duration.toFixed(1)}s · WINNER`;
-        $("ko-sub").textContent = wName.toUpperCase();
+      const streakEl = $("ko-streak");
+      const eyebrow = $("ko-eyebrow");
+      if (activeLabMatch) {
+        const m = activeLabMatch;
+        const won = res.winner === 0;
+        const lost = res.winner === 1;
+        eyebrow.classList.toggle("win", won);
+        eyebrow.classList.toggle("loss", lost);
+        if (won || lost) {
+          const wId = won ? m.unit.fighter_id : m.opponent.fighter_id;
+          const wName = won ? m.unit.name : m.opponent.fighter.name;
+          $("ko-portrait").src = portraitUrl(wId);
+          pWrap.classList.remove("hidden");
+          eyebrow.textContent = `${won ? "Victory" : "Defeat"} · ${res.duration.toFixed(1)}s`;
+          $("ko-sub").textContent = wName;
+        } else {
+          pWrap.classList.add("hidden");
+          eyebrow.textContent = `${res.duration.toFixed(1)}s`;
+          $("ko-sub").textContent = "Draw";
+        }
+        const st = m.streak || { current: 0, best: 0, is_new_best: false };
+        if (st.is_new_best) {
+          streakEl.innerHTML = `${ico("trophy")}<span>New Best Streak · ${st.best}</span>`;
+          streakEl.className = "ko-streak record";
+        } else if (st.current > 0) {
+          streakEl.innerHTML = `${ico("flame")}<span>Streak ${st.current}</span><span class="ko-streak-sep">·</span><span>Best ${st.best}</span>`;
+          streakEl.className = "ko-streak";
+        } else if (st.best > 0) {
+          streakEl.innerHTML = `${ico("trophy")}<span>Best Streak · ${st.best}</span>`;
+          streakEl.className = "ko-streak muted";
+        } else {
+          streakEl.classList.add("hidden");
+        }
       } else {
-        pWrap.classList.add("hidden");
-        $("ko-eyebrow").textContent = `${res.duration.toFixed(1)}s`;
-        $("ko-sub").textContent = "DRAW";
+        eyebrow.classList.remove("win", "loss");
+        streakEl.classList.add("hidden");
+        if (res.winner === 0 || res.winner === 1) {
+          const wId = res.winner === 0 ? s.fighter0_id : s.fighter1_id;
+          const wName = res.winner === 0 ? s.fighter0_name : s.fighter1_name;
+          $("ko-portrait").src = portraitUrl(wId);
+          pWrap.classList.remove("hidden");
+          eyebrow.textContent = `${res.duration.toFixed(1)}s · WINNER`;
+          $("ko-sub").textContent = wName;
+        } else {
+          pWrap.classList.add("hidden");
+          eyebrow.textContent = `${res.duration.toFixed(1)}s`;
+          $("ko-sub").textContent = "Draw";
+        }
       }
       $("ko-actions").classList.remove("hidden");
     }
@@ -1073,7 +1179,7 @@ function wireUI() {
   $("ctrl-play").innerHTML = ico("pause");
   $("user-link-ico").innerHTML = ico("link-2");
   $("account-modal-close").innerHTML = ico("x");
-  initLab(ico);
+  initLab(ico, startLabMatch);
   document.querySelectorAll("[data-ico]").forEach((el) => {
     el.innerHTML = ico(el.dataset.ico);
   });
@@ -1289,7 +1395,13 @@ function wireUI() {
     pushCmd({ cmd: "replay_from_start" });
   };
   $("ctrl-replay").addEventListener("click", restartReplay);
-  $("ko-primary-btn").addEventListener("click", restartReplay);
+  $("ko-primary-btn").addEventListener("click", () => {
+    if (activeLabMatch) {
+      startLabMatch(activeLabMatch.unit, activeLabMatch.onUnitUpdated);
+    } else {
+      restartReplay();
+    }
+  });
 
   const togglePause = () => {
     arenaPaused = !arenaPaused;

@@ -110,6 +110,11 @@
             <canvas id="helix-editor-canvas"></canvas>
           </div>
           <div class="chamber-dock">
+            <button id="btn-chamber-fight" class="dock-btn fight-accent" type="button">
+              <span id="ico-chamber-fight"></span>
+              <span>Fight</span>
+            </button>
+            <span class="dock-sep" aria-hidden="true"></span>
             <button id="btn-helix-random" class="dock-btn" type="button">
               <span id="ico-helix-random"></span>
               <span>Random</span>
@@ -154,8 +159,83 @@
     </div>
   </div>
 
+  <canvas id="table_royale_canvas" class="arena-canvas"></canvas>
+
+  <div id="watch-loading" class="loading hidden">
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <div id="watch-loading-sub" class="loading-sub">Starting match...</div>
+  </div>
+
+  <div id="arena-hud" class="arena-hud hidden">
+    <div id="ko-flash" class="ko-flash"></div>
+    <div id="letterbox-top" class="letterbox top"></div>
+    <div id="letterbox-bot" class="letterbox bot"></div>
+
+    <div id="hud-top" class="hud-top">
+      <div class="hud-side hud-left">
+        <div class="hud-id">
+          <span id="hud-name-0" class="hud-name"></span>
+        </div>
+        <div class="hp-track left">
+          <div id="hp-trail-0" class="hp-trail"></div>
+          <div id="hp-fill-0" class="hp-fill blue"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="hud-clock">
+        <div id="hud-timer" class="hud-timer">32</div>
+        <div class="hud-timer-track"><div id="hud-timer-bar" class="hud-timer-bar"></div></div>
+      </div>
+
+      <div class="hud-side hud-right">
+        <div class="hud-id right">
+          <span id="hud-name-1" class="hud-name"></span>
+        </div>
+        <div class="hp-track right">
+          <div id="hp-trail-1" class="hp-trail"></div>
+          <div id="hp-fill-1" class="hp-fill red"></div>
+          <div class="hp-ticks"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup-layer" class="popup-layer"></div>
+
+    <div id="ko-splash" class="ko-splash hidden">
+      <div class="ko-burst"></div>
+      <div class="ko-lines"></div>
+      <div class="ko-stage">
+        <div id="ko-portrait-wrap" class="ko-portrait-wrap hidden">
+          <img id="ko-portrait" alt="" />
+        </div>
+        <div class="ko-copy">
+          <div id="ko-eyebrow" class="ko-eyebrow"></div>
+          <div id="ko-title" class="ko-title"></div>
+          <div id="ko-sub" class="ko-sub"></div>
+          <div id="ko-streak" class="ko-streak hidden"></div>
+        </div>
+      </div>
+      <div id="ko-actions" class="ko-actions hidden">
+        <button id="ko-primary-btn" class="ko-btn primary" type="button">Next Match</button>
+        <button id="ko-secondary-btn" class="ko-btn secondary" type="button">Return to Lab</button>
+      </div>
+    </div>
+
+    <div id="arena-controls" class="arena-controls">
+      <div class="ctrl-flank">
+        <button id="ctrl-back" class="fab-sm" type="button" title="Return to Lab"></button>
+        <button id="ctrl-replay" class="fab-sm" type="button" title="Replay"></button>
+      </div>
+      <button id="ctrl-play" class="fab-hero" type="button" title="Pause / Play"></button>
+      <div class="ctrl-flank">
+        <button id="ctrl-speed" class="fab-sm speed-val" type="button" title="Speed">1×</button>
+        <button id="ctrl-mute" class="fab-sm" type="button" title="Sound"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="legacy-arena-wrap" class="hidden" aria-hidden="true">
-    <canvas id="table_royale_canvas"></canvas>
     <div id="lobby" class="hidden">
       <button id="lobby-mute-btn" type="button"></button>
       <div id="tab-arena" class="tab-panel">
@@ -166,40 +246,6 @@
       <div id="tab-leaderboard" class="tab-panel">
         <button id="btn-ranks-refresh" type="button"></button>
         <table><tbody id="player-standings-body"></tbody></table>
-      </div>
-    </div>
-    <div id="watch-loading" class="hidden"><div id="watch-loading-sub"></div></div>
-    <div id="arena-hud" class="hidden">
-      <div id="ko-flash"></div>
-      <div id="letterbox-top"></div>
-      <div id="letterbox-bot"></div>
-      <div id="hud-top">
-        <span id="hud-name-0"></span>
-        <div id="hp-trail-0"></div>
-        <div id="hp-fill-0"></div>
-        <div id="hud-timer"></div>
-        <div id="hud-timer-bar"></div>
-        <span id="hud-name-1"></span>
-        <div id="hp-trail-1"></div>
-        <div id="hp-fill-1"></div>
-      </div>
-      <div id="popup-layer"></div>
-      <div id="ko-splash" class="hidden">
-        <div id="ko-portrait-wrap" class="hidden"><img id="ko-portrait" alt="" /></div>
-        <div id="ko-eyebrow"></div>
-        <div id="ko-title"></div>
-        <div id="ko-sub"></div>
-        <div id="ko-actions" class="hidden">
-          <button id="ko-primary-btn" type="button"></button>
-          <button id="ko-secondary-btn" type="button"></button>
-        </div>
-      </div>
-      <div id="arena-controls">
-        <button id="ctrl-back" type="button"></button>
-        <button id="ctrl-replay" type="button"></button>
-        <button id="ctrl-play" type="button"></button>
-        <button id="ctrl-speed" type="button"></button>
-        <button id="ctrl-mute" type="button"></button>
       </div>
     </div>
   </div>

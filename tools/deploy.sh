@@ -16,9 +16,9 @@ if [[ ! -f target/x86_64-unknown-linux-musl/release/arena_runner ]]; then
   exit 1
 fi
 
-# Stage server-private assets (binary runner + fighter GLBs + portraits + banners)
+# Stage server-private assets (binary runner + fighter GLBs + portraits + banners + DNA policy)
 rm -rf server/assets server/arena_runner
-mkdir -p server/assets/fighters server/assets/portraits server/assets/banners
+mkdir -p server/assets/fighters server/assets/portraits server/assets/banners server/assets/policies
 cp target/x86_64-unknown-linux-musl/release/arena_runner server/arena_runner
 chmod +x server/arena_runner
 for d in assets/fighters/*/; do
@@ -28,6 +28,7 @@ for d in assets/fighters/*/; do
 done
 cp web/portraits/*.webp server/assets/portraits/
 cp assets/arena/banners/*.jpg server/assets/banners/
+cp assets/policies/dna_4fighters.json server/assets/policies/dna_4fighters.json
 
 ssh "$REMOTE" "mkdir -p '$REMOTE_DIR/tailscale/config' '$REMOTE_DIR/dist'"
 rsync -az --delete \
