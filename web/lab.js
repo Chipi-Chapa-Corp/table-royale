@@ -217,6 +217,8 @@ function tickMagnetic() {
       Math.abs(st.sc - 1) < 0.0005;
     if (settled) {
       el.style.transform = "";
+      el.style.setProperty("--sx", "0");
+      el.style.setProperty("--sy", "0");
       activeMagneticEls.delete(el);
     } else {
       keepGoing = true;
@@ -229,7 +231,7 @@ function tickMagnetic() {
   }
 }
 
-function attachMagnetic3D(el, { maxTilt = 11.5, maxPull = 10, hoverScale = 1.032 } = {}) {
+function attachMagnetic3D(el, { maxTilt = 8.5, maxPull = 2.5, hoverScale = 1.016 } = {}) {
   if (magneticStates.has(el)) return;
   const st = { hover: false, rx: 0, ry: 0, tx: 0, ty: 0, sc: 1, trx: 0, try: 0, ttx: 0, tty: 0, tsc: 1 };
   magneticStates.set(el, st);
@@ -746,7 +748,7 @@ function renderLabGallery() {
   grid.innerHTML = unitCards + addPlate;
 
   grid.querySelectorAll(".specimen-plate").forEach((el) => {
-    attachMagnetic3D(el, { maxTilt: 11.5, maxPull: 10, hoverScale: 1.035 });
+    attachMagnetic3D(el, { maxTilt: 8.5, maxPull: 2.5, hoverScale: 1.016 });
   });
 
   grid.querySelectorAll("[data-unit-id]").forEach((card) => {
@@ -803,7 +805,7 @@ function renderCatalogOverlay() {
     .join("");
 
   grid.querySelectorAll(".catalog-plate").forEach((el) => {
-    attachMagnetic3D(el, { maxTilt: 11.5, maxPull: 9, hoverScale: 1.04 });
+    attachMagnetic3D(el, { maxTilt: 8, maxPull: 2, hoverScale: 1.015 });
     el.addEventListener("click", async () => {
       const fid = el.dataset.addFid;
       if (!fid || el.disabled) return;
@@ -960,7 +962,7 @@ export function initLab(icoFn, fightCallback = null) {
     onFightUnit(u, syncUnitInLab);
   });
 
-  attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 10, maxPull: 8, hoverScale: 1.025 });
+  attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 7, maxPull: 2, hoverScale: 1.012 });
 
   $("btn-add-close").addEventListener("click", closeAddOverlay);
   $("add-overlay").addEventListener("click", (e) => {
