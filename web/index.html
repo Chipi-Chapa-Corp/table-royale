@@ -3,59 +3,53 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#06090b" />
-  <title>Table Royale · Bio-Lab</title>
+  <meta name="theme-color" content="#0d1014" />
+  <title>Table Royale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./app.css" />
 </head>
 <body>
   <div class="lab-atmosphere" aria-hidden="true"></div>
 
-  <!-- AUTH GATE (ALL 4 OAUTH PROVIDERS + LOGIN/REGISTER PRESERVED) -->
   <div id="auth-screen" class="auth-screen">
     <div class="auth-stage">
       <div class="auth-brand">
-        <span class="brand-mark"></span>
-        <span class="brand-word">TABLE ROYALE</span>
+        <span class="brand-dot"></span>
+        <h1 class="brand-title">Table Royale</h1>
       </div>
 
-      <div id="auth-main-wrap">
-        <div class="auth-tabs">
+      <div id="auth-main-wrap" class="auth-main-wrap">
+        <div class="auth-tabs" role="tablist">
           <button id="auth-tab-login" class="auth-tab active" type="button">Sign In</button>
           <button id="auth-tab-register" class="auth-tab" type="button">Register</button>
         </div>
 
         <form id="auth-form" class="auth-form" autocomplete="on">
-          <label class="field">
-            <span>Login</span>
-            <input id="auth-login" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" autocomplete="username" placeholder="4–12 English chars" required />
-          </label>
-          <label class="field">
-            <span>Password</span>
-            <input id="auth-password" type="password" minlength="6" maxlength="128" autocomplete="current-password" placeholder="At least 6 characters" required />
-          </label>
-          <label id="auth-repeat-wrap" class="field hidden">
-            <span>Repeat Password</span>
-            <input id="auth-repeat" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Repeat password" />
-          </label>
+          <input id="auth-login" class="studio-input" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" autocomplete="username" placeholder="Login" aria-label="Login" required />
+          <input id="auth-password" class="studio-input" type="password" minlength="6" maxlength="128" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+          <div id="auth-repeat-wrap" class="hidden">
+            <input id="auth-repeat" class="studio-input" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Repeat password" aria-label="Repeat password" />
+          </div>
           <div id="auth-error" class="auth-error hidden"></div>
-          <button id="auth-submit" class="primary-action auth-submit" type="submit">Sign In</button>
+          <button id="auth-submit" class="primary-btn" type="submit">Sign In</button>
         </form>
 
-        <div class="oauth-divider"><span>or</span></div>
-        <div class="oauth-row">
-          <button id="oauth-btn-metamask" class="oauth-item" data-oauth-provider="metamask" type="button">
+        <div class="oauth-grid">
+          <button id="oauth-btn-metamask" class="oauth-btn" data-oauth-provider="metamask" type="button">
             <span class="oauth-ico" data-ico="metamask"></span>
             <span>MetaMask</span>
           </button>
-          <button id="oauth-btn-google" class="oauth-item" data-oauth-provider="google" type="button">
+          <button id="oauth-btn-google" class="oauth-btn" data-oauth-provider="google" type="button">
             <span class="oauth-ico" data-ico="google"></span>
             <span>Google</span>
           </button>
-          <button id="oauth-btn-github" class="oauth-item" data-oauth-provider="github" type="button">
+          <button id="oauth-btn-github" class="oauth-btn" data-oauth-provider="github" type="button">
             <span class="oauth-ico" data-ico="github"></span>
             <span>GitHub</span>
           </button>
-          <button id="oauth-btn-telegram" class="oauth-item" data-oauth-provider="telegram" type="button">
+          <button id="oauth-btn-telegram" class="oauth-btn" data-oauth-provider="telegram" type="button">
             <span class="oauth-ico" data-ico="telegram"></span>
             <span>Telegram</span>
           </button>
@@ -64,111 +58,102 @@
 
       <div id="oauth-complete-wrap" class="oauth-complete hidden">
         <div class="oauth-pending-head">
-          <span id="oauth-pending-ico" class="oauth-ico"></span>
-          <div>
+          <span id="oauth-pending-ico" class="oauth-ico lg"></span>
+          <div class="oauth-pending-info">
             <div id="oauth-pending-provider" class="oauth-pending-provider"></div>
             <div id="oauth-pending-label" class="oauth-pending-label"></div>
           </div>
         </div>
         <form id="oauth-complete-form" class="auth-form">
-          <label class="field">
-            <span>Choose Login</span>
-            <input id="oauth-complete-login" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" placeholder="4–12 English chars" required />
-          </label>
+          <input id="oauth-complete-login" class="studio-input" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" placeholder="Choose login" aria-label="Choose login" required />
           <div id="oauth-complete-error" class="auth-error hidden"></div>
-          <button id="oauth-complete-submit" class="primary-action auth-submit" type="submit">Enter Lab</button>
-          <button id="oauth-complete-cancel" class="text-action" type="button">Cancel</button>
+          <button id="oauth-complete-submit" class="primary-btn" type="submit">Continue</button>
+          <button id="oauth-complete-cancel" class="ghost-btn" type="button">Cancel</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- AUTHENTICATED BIO-LAB STAGE -->
   <div id="lab-stage" class="lab-stage hidden">
     <header class="lab-bar">
-      <div class="lab-brand">
-        <span class="brand-mark"></span>
-        <span class="brand-word">TABLE ROYALE</span>
-        <span class="brand-sep">/</span>
-        <span class="brand-sub">LAB</span>
-      </div>
+      <button id="lab-brand-home" class="lab-brand" type="button">
+        <span class="brand-dot"></span>
+        <span class="brand-word">Table Royale</span>
+      </button>
       <div class="lab-bar-right">
-        <button id="user-pill" class="user-trigger" type="button" title="Connected accounts">
+        <button id="btn-open-add" class="circle-btn accent" type="button" title="Add" aria-label="Add"></button>
+        <button id="user-pill" class="user-chip" type="button" title="Accounts">
           <span id="user-login" class="user-login"></span>
-          <span id="user-admin-tag" class="admin-mark hidden">ADMIN</span>
+          <span id="user-admin-tag" class="admin-dot hidden" title="Admin"></span>
           <span id="user-elo" class="hidden"></span>
           <span id="user-link-ico" class="user-link-ico"></span>
         </button>
-        <button id="btn-logout" class="bare-icon-btn" type="button" title="Sign out" aria-label="Sign out"></button>
+        <button id="btn-logout" class="circle-btn" type="button" title="Sign out" aria-label="Sign out"></button>
       </div>
     </header>
 
     <div id="lab-toast" class="lab-toast hidden" role="status"></div>
 
-    <!-- SPECIMEN GALLERY -->
     <main id="lab-gallery-view" class="lab-gallery-view">
-      <div class="lab-meta-line">
-        <span id="lab-count-label" class="mono-meta">0 SPECIMENS</span>
-        <button id="btn-open-add" class="text-action accent" type="button">+ Add Specimen</button>
-      </div>
       <div id="lab-specimen-grid" class="specimen-grid"></div>
     </main>
 
-    <!-- FULL-BLEED INTERACTIVE GENOME CHAMBER (NO SLIDERS — DIRECT HELIX SCULPTING) -->
-    <section id="dna-chamber" class="dna-chamber hidden" aria-label="Genome Sequencer">
+    <section id="dna-chamber" class="dna-chamber hidden" aria-label="DNA Editor">
       <div class="chamber-top">
-        <button id="btn-chamber-back" class="text-action" type="button">
-          <span id="chamber-back-ico"></span>
-          <span>Lab</span>
-        </button>
-        <input id="chamber-name-input" class="chamber-name-input" type="text" maxlength="28" spellcheck="false" aria-label="Specimen Name" />
+        <button id="btn-chamber-back" class="circle-btn" type="button" title="Back" aria-label="Back"></button>
+        <input id="chamber-name-input" class="chamber-name-input" type="text" maxlength="28" spellcheck="false" aria-label="Name" />
         <div class="chamber-top-right">
-          <span id="chamber-save-state" class="mono-meta">SYNCED</span>
-          <button id="btn-chamber-delete" class="text-action danger" type="button">Remove</button>
+          <span id="chamber-save-dot" class="save-dot" title="Saved" aria-label="Saved"></span>
+          <button id="btn-chamber-delete" class="circle-btn danger" type="button" title="Delete" aria-label="Delete"></button>
         </div>
       </div>
 
       <div class="chamber-body">
         <div class="chamber-specimen-col">
           <div id="chamber-specimen-visual" class="chamber-specimen-visual">
-            <div class="chamber-specimen-light"></div>
+            <div id="chamber-specimen-aura" class="chamber-specimen-aura"></div>
             <img id="chamber-portrait" class="chamber-portrait" alt="" />
           </div>
-          <div id="chamber-type-meta" class="mono-meta"></div>
-          <button id="btn-chamber-code" class="chamber-code-btn" type="button" title="Click to copy DNA sequence"></button>
         </div>
 
         <div class="chamber-helix-col">
           <div class="helix-canvas-wrap">
             <canvas id="helix-editor-canvas"></canvas>
           </div>
-          <div class="chamber-actions">
-            <button id="btn-helix-random" class="text-action" type="button">Random</button>
-            <button id="btn-helix-mutate" class="text-action" type="button">Mutate</button>
-            <button id="btn-helix-zero" class="text-action" type="button">Zero</button>
-            <span class="helix-gesture-cue">Drag nodes · Sweep strand · Double-click to zero</span>
+          <div class="chamber-dock">
+            <button id="btn-helix-random" class="dock-btn" type="button">
+              <span id="ico-helix-random"></span>
+              <span>Random</span>
+            </button>
+            <button id="btn-helix-mutate" class="dock-btn" type="button">
+              <span id="ico-helix-mutate"></span>
+              <span>Mutate</span>
+            </button>
+            <button id="btn-helix-zero" class="dock-btn" type="button">
+              <span id="ico-helix-zero"></span>
+              <span>Zero</span>
+            </button>
+            <button id="btn-chamber-code" class="dock-icon-btn" type="button" title="Copy DNA" aria-label="Copy DNA"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ADD SPECIMEN OVERLAY (4 LAB FIGHTERS, MAX 3 UNITS EACH, ZERO DNA ON CREATE) -->
-    <div id="add-overlay" class="overlay-sheet hidden" role="dialog" aria-modal="true" aria-label="Add Specimen">
+    <div id="add-overlay" class="overlay-sheet hidden" role="dialog" aria-modal="true" aria-label="Add">
       <div class="overlay-inner">
         <div class="overlay-head">
-          <span class="mono-meta">SELECT CHASSIS · MAX 3 PER TYPE · ZERO DNA</span>
-          <button id="btn-add-close" class="bare-icon-btn" type="button" aria-label="Close"></button>
+          <h2 class="overlay-title">Add</h2>
+          <button id="btn-add-close" class="circle-btn" type="button" aria-label="Close"></button>
         </div>
         <div id="add-catalog-grid" class="catalog-grid"></div>
       </div>
     </div>
 
-    <!-- CONNECTED ACCOUNTS OVERLAY -->
-    <div id="account-modal" class="overlay-sheet hidden" role="dialog" aria-modal="true" aria-label="Connected accounts">
+    <div id="account-modal" class="overlay-sheet hidden" role="dialog" aria-modal="true" aria-label="Accounts">
       <div class="overlay-inner narrow">
         <div class="overlay-head">
-          <span class="mono-meta">CONNECTED ACCOUNTS</span>
-          <button id="account-modal-close" class="bare-icon-btn" type="button" aria-label="Close"></button>
+          <h2 class="overlay-title">Accounts</h2>
+          <button id="account-modal-close" class="circle-btn" type="button" aria-label="Close"></button>
         </div>
         <div id="account-modal-msg" class="auth-error hidden"></div>
         <div id="account-providers-list" class="account-providers-list"></div>
@@ -176,7 +161,6 @@
     </div>
   </div>
 
-  <!-- LEGACY ARENA / BETTING / LEADERBOARD / 3D VIEWER DOM PRESERVED (HIDDEN, NOT DELETED) -->
   <div id="legacy-arena-wrap" class="hidden" aria-hidden="true">
     <canvas id="table_royale_canvas"></canvas>
     <div id="lobby" class="hidden">

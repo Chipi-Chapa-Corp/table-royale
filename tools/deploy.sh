@@ -46,6 +46,7 @@ ssh "$REMOTE" "
     pm3 enable table-royale -y
     pm3 start table-royale -d -b -y
   else
-    pm3 restart table-royale -d -y
+    pm3 stop table-royale -y || true
+    pm3 start table-royale -d -b -y
   fi
 "

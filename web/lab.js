@@ -10,6 +10,7 @@ let helixEditor = null;
 let saveTimer = null;
 let dirtyPending = false;
 let toastTimer = null;
+let getIcon = () => "";
 
 const portraitUrl = (fid) => `/api/assets/portrait/${encodeURIComponent(fid)}.webp`;
 
@@ -53,12 +54,30 @@ function showLabToast(msg, isErr = false) {
   el.classList.toggle("err", isErr);
   el.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
-// ---------------------------------------------------------------------------
-// 60fps Damped Magnetic 3D Cursor Tilt + Parallax + Specular Light
-// ---------------------------------------------------------------------------
+function updateChamberAura(dna) {
+  const aura = $("chamber-specimen-aura");
+  if (!aura) return;
+  let sum = 0;
+  let energy = 0;
+  for (let i = 0; i < DNA_DIM; i++) {
+    const v = dna[i] || 0;
+    sum += v;
+    energy += Math.abs(v);
+  }
+  const mean = sum / DNA_DIM;
+  const alpha = Math.min(0.24, 0.11 + (energy / DNA_DIM) * 0.14);
+  if (mean > 0.04) {
+    aura.style.setProperty("--aura", `rgba(92, 212, 170, ${alpha.toFixed(3)})`);
+  } else if (mean < -0.04) {
+    aura.style.setProperty("--aura", `rgba(235, 122, 98, ${alpha.toFixed(3)})`);
+  } else {
+    aura.style.setProperty("--aura", `rgba(216, 226, 224, ${alpha.toFixed(3)})`);
+  }
+}
+
 const magneticStates = new WeakMap();
 const activeMagneticEls = new Set();
 let magneticRaf = 0;
@@ -106,7 +125,7 @@ function tickMagnetic() {
   }
 }
 
-function attachMagnetic3D(el, { maxTilt = 10.5, maxPull = 9, hoverScale = 1.028 } = {}) {
+function attachMagnetic3D(el, { maxTilt = 11.5, maxPull = 10, hoverScale = 1.032 } = {}) {
   if (magneticStates.has(el)) return;
   const st = { hover: false, rx: 0, ry: 0, tx: 0, ty: 0, sc: 1, trx: 0, try: 0, ttx: 0, tty: 0, tsc: 1 };
   magneticStates.set(el, st);
@@ -155,14 +174,11 @@ function attachMagnetic3D(el, { maxTilt = 10.5, maxPull = 9, hoverScale = 1.028 
   });
 }
 
-// ---------------------------------------------------------------------------
-// Micro-DNA SVG Silhouette on Specimen Plates
-// ---------------------------------------------------------------------------
 function renderMicroStrandSvg(dna) {
-  const w = 156;
-  const h = 26;
+  const w = 172;
+  const h = 32;
   const mid = h / 2;
-  const pad = 12;
+  const pad = 14;
   const step = (w - pad * 2) / (DNA_DIM - 1);
   const ptsA = [];
   const ptsB = [];
@@ -171,27 +187,24 @@ function renderMicroStrandSvg(dna) {
   for (let i = 0; i < DNA_DIM; i++) {
     const x = pad + i * step;
     const v = dna[i] || 0;
-    const yA = mid - v * 9.5;
-    const yB = mid + v * 5.0;
+    const yA = mid - v * 11;
+    const yB = mid + v * 6;
     ptsA.push(`${x.toFixed(1)},${yA.toFixed(1)}`);
     ptsB.push(`${x.toFixed(1)},${yB.toFixed(1)}`);
-    const col = v > 0.03 ? "#5ccca6" : v < -0.03 ? "#df7d65" : "rgba(238,242,240,0.28)";
-    const r = 1.6 + Math.abs(v) * 1.4;
-    rungs.push(`<line x1="${x.toFixed(1)}" y1="${yA.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yB.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-opacity="0.55" />`);
+    const col = v > 0.03 ? "#5cd4aa" : v < -0.03 ? "#eb7a62" : "rgba(243,245,244,0.34)";
+    const r = 2.2 + Math.abs(v) * 1.8;
+    rungs.push(`<line x1="${x.toFixed(1)}" y1="${yA.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yB.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-opacity="0.6" />`);
     rungs.push(`<circle cx="${x.toFixed(1)}" cy="${yA.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" />`);
   }
 
   return `<svg class="specimen-strand" viewBox="0 0 ${w} ${h}" fill="none" aria-hidden="true">
-    <line x1="${pad}" y1="${mid}" x2="${w - pad}" y2="${mid}" stroke="rgba(238,242,240,0.08)" stroke-width="1" />
-    <polyline points="${ptsB.join(" ")}" stroke="rgba(238,242,240,0.16)" stroke-width="1" fill="none" />
-    <polyline points="${ptsA.join(" ")}" stroke="rgba(238,242,240,0.34)" stroke-width="1.2" fill="none" />
+    <line x1="${pad}" y1="${mid}" x2="${w - pad}" y2="${mid}" stroke="rgba(243,245,244,0.1)" stroke-width="1" />
+    <polyline points="${ptsB.join(" ")}" stroke="rgba(243,245,244,0.18)" stroke-width="1.4" fill="none" />
+    <polyline points="${ptsA.join(" ")}" stroke="rgba(243,245,244,0.42)" stroke-width="1.8" fill="none" />
     ${rungs.join("")}
   </svg>`;
 }
 
-// ---------------------------------------------------------------------------
-// Directly Sculptable 3D Double-Helix Canvas (ZERO Sliders!)
-// ---------------------------------------------------------------------------
 class HelixEditor {
   constructor(canvas, onChange) {
     this.canvas = canvas;
@@ -207,7 +220,7 @@ class HelixEditor {
     this.lastClickAt = 0;
     this.phase = 0;
     this.running = false;
-    this.layout = { padX: 56, spanX: 400, midY: 220, ampY: 140, w: 600, h: 440 };
+    this.layout = { padX: 56, spanX: 400, midY: 230, ampY: 150, w: 600, h: 460 };
 
     this._bindEvents();
   }
@@ -219,7 +232,7 @@ class HelixEditor {
         this.disp[i] = this.target[i];
         this.vel[i] = 0;
       } else {
-        this.vel[i] += (this.target[i] - this.disp[i]) * 0.12;
+        this.vel[i] += (this.target[i] - this.disp[i]) * 0.14;
       }
     }
   }
@@ -241,11 +254,11 @@ class HelixEditor {
 
   _metrics() {
     const cw = this.canvas.clientWidth || 640;
-    const ch = this.canvas.clientHeight || 440;
-    const padX = Math.max(38, Math.min(72, cw * 0.085));
+    const ch = this.canvas.clientHeight || 460;
+    const padX = Math.max(40, Math.min(72, cw * 0.085));
     const spanX = Math.max(120, cw - padX * 2);
     const midY = ch * 0.5;
-    const ampY = Math.max(96, Math.min(162, ch * 0.34));
+    const ampY = Math.max(108, Math.min(176, ch * 0.37));
     this.layout = { padX, spanX, midY, ampY, w: cw, h: ch };
     return this.layout;
   }
@@ -265,14 +278,14 @@ class HelixEditor {
 
   _hitNode(x, y) {
     const { spanX } = this.layout;
-    const colHalf = spanX / (DNA_DIM - 1) * 0.48;
+    const colHalf = (spanX / (DNA_DIM - 1)) * 0.5;
     let best = -1;
     let bestD = Infinity;
     for (let i = 0; i < DNA_DIM; i++) {
       const p = this._nodePos(i);
       const dx = Math.abs(x - p.x);
       if (dx <= colHalf) {
-        const d = Math.hypot(x - p.x, (y - p.y) * 0.45);
+        const d = Math.hypot(x - p.x, (y - p.y) * 0.42);
         if (d < bestD) {
           bestD = d;
           best = i;
@@ -322,7 +335,6 @@ class HelixEditor {
     this.canvas.addEventListener("pointermove", (e) => {
       const { x, y } = this._localCoords(e);
       if (this.pointerDown) {
-        // Allow fluid horizontal sweeping across rungs while dragging
         const nearest = this._hitNode(x, y);
         const idx = nearest >= 0 ? nearest : this.dragIdx;
         this.dragIdx = idx;
@@ -390,7 +402,6 @@ class HelixEditor {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // Organic spring physics on all 8 base-pair nodes
     let normSq = 0;
     for (let i = 0; i < DNA_DIM; i++) {
       const force = (this.target[i] - this.disp[i]) * 0.24;
@@ -404,20 +415,18 @@ class HelixEditor {
     }
     this.phase += 0.018 + Math.sqrt(normSq) * 0.003;
 
-    // Subtle equilibrium baseline (0.00 axis) & outer ±1.00 reference marks
-    const gradAxis = ctx.createLinearGradient(padX - 24, 0, padX + spanX + 24, 0);
-    gradAxis.addColorStop(0, "rgba(238, 242, 240, 0)");
-    gradAxis.addColorStop(0.12, "rgba(238, 242, 240, 0.11)");
-    gradAxis.addColorStop(0.88, "rgba(238, 242, 240, 0.11)");
-    gradAxis.addColorStop(1, "rgba(238, 242, 240, 0)");
+    const gradAxis = ctx.createLinearGradient(padX - 28, 0, padX + spanX + 28, 0);
+    gradAxis.addColorStop(0, "rgba(243, 245, 244, 0)");
+    gradAxis.addColorStop(0.12, "rgba(243, 245, 244, 0.12)");
+    gradAxis.addColorStop(0.88, "rgba(243, 245, 244, 0.12)");
+    gradAxis.addColorStop(1, "rgba(243, 245, 244, 0)");
     ctx.strokeStyle = gradAxis;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(padX - 24, midY);
-    ctx.lineTo(padX + spanX + 24, midY);
+    ctx.moveTo(padX - 28, midY);
+    ctx.lineTo(padX + spanX + 28, midY);
     ctx.stroke();
 
-    // Sample continuous 3D double helix warped smoothly by the 8 sculpted genes
     const samples = 112;
     const strandA = [];
     const strandB = [];
@@ -426,7 +435,6 @@ class HelixEditor {
       const i0 = Math.floor(f);
       const i1 = Math.min(DNA_DIM - 1, i0 + 1);
       const u = f - i0;
-      // Smooth cosine interpolation between sculpted nodes
       const mu = (1 - Math.cos(u * Math.PI)) * 0.5;
       return this.disp[i0] * (1 - mu) + this.disp[i1] * mu;
     };
@@ -436,139 +444,116 @@ class HelixEditor {
       const x = padX + t * spanX;
       const g = evalGene(t);
       const twist = t * Math.PI * 3.5 + this.phase;
-      const breathe = Math.sin(twist) * (20 + Math.abs(g) * 14);
-      const depth = Math.cos(twist);
+      const breathe = Math.sin(twist) * (26 + Math.abs(g) * 14);
       const centerShift = -g * ampY;
-      // Primary sculpted strand follows user's exact node curve + subtle 3D helical breath
-      const yA = midY + centerShift + breathe * 0.36;
-      // Complementary anti-parallel DNA strand counter-balances organically
-      const yB = midY - centerShift * 0.52 - breathe * 0.82;
-      strandA.push({ x, y: yA, z: depth });
-      strandB.push({ x, y: yB, z: -depth });
+      const yA = midY + centerShift;
+      const yB = midY - centerShift * 0.52 - breathe * 0.85;
+      strandA.push({ x, y: yA });
+      strandB.push({ x, y: yB });
     }
 
-    // Subtle secondary structural ticks between base pairs (organic helical texture)
     for (let s = 2; s < samples; s += 4) {
       const a = strandA[s];
       const b = strandB[s];
-      ctx.strokeStyle = "rgba(238, 242, 240, 0.045)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(243, 245, 244, 0.055)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
     }
 
-    // Complementary backbone strand
-    ctx.strokeStyle = "rgba(238, 242, 240, 0.18)";
-    ctx.lineWidth = 1.6;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(243, 245, 244, 0.2)";
+    ctx.lineWidth = 2.4;
     this._catmull(ctx, strandB);
 
-    // Primary backbone strand
-    ctx.strokeStyle = "rgba(238, 242, 240, 0.44)";
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(243, 245, 244, 0.52)";
+    ctx.lineWidth = 3.2;
     this._catmull(ctx, strandA);
 
-    // Draw the 8 interactive base-pair rungs & sculptable nodes
     for (let i = 0; i < DNA_DIM; i++) {
       const t = i / (DNA_DIM - 1);
       const x = padX + t * spanX;
       const g = this.disp[i];
       const absG = Math.abs(g);
       const twist = t * Math.PI * 3.5 + this.phase;
-      const breathe = Math.sin(twist) * (20 + absG * 14);
+      const breathe = Math.sin(twist) * (26 + absG * 14);
       const yNode = midY - g * ampY;
-      const yPair = midY + g * ampY * 0.52 - breathe * 0.82;
+      const yPair = midY + g * ampY * 0.52 - breathe * 0.85;
 
       const isActive = this.dragIdx === i;
       const isHover = this.hoverIdx === i;
-      const rgb = g > 0.025 ? [92, 204, 166] : g < -0.025 ? [223, 125, 101] : [214, 224, 220];
+      const rgb = g > 0.025 ? [92, 212, 170] : g < -0.025 ? [235, 122, 98] : [228, 234, 232];
 
-      // Subtle vertical guide rail only on hovered/dragged rung
       if (isHover || isActive) {
         const railGrad = ctx.createLinearGradient(0, midY - ampY, 0, midY + ampY);
-        railGrad.addColorStop(0, "rgba(238, 242, 240, 0)");
-        railGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.22)`);
-        railGrad.addColorStop(1, "rgba(238, 242, 240, 0)");
+        railGrad.addColorStop(0, "rgba(243, 245, 244, 0)");
+        railGrad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.26)`);
+        railGrad.addColorStop(1, "rgba(243, 245, 244, 0)");
         ctx.strokeStyle = railGrad;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(x, midY - ampY - 12);
-        ctx.lineTo(x, midY + ampY + 12);
+        ctx.moveTo(x, midY - ampY - 14);
+        ctx.lineTo(x, midY + ampY + 14);
         ctx.stroke();
       }
 
-      // Base-pair rung connecting primary sculpted node to complementary strand
       const rungGrad = ctx.createLinearGradient(x, yNode, x, yPair);
-      rungGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.35 + absG * 0.6).toFixed(2)})`);
-      rungGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.14)`);
+      rungGrad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.42 + absG * 0.55).toFixed(2)})`);
+      rungGrad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.16)`);
       ctx.strokeStyle = rungGrad;
-      ctx.lineWidth = isActive ? 3.2 : isHover ? 2.5 : 1.5 + absG * 1.4;
+      ctx.lineWidth = isActive ? 4.2 : isHover ? 3.4 : 2.2 + absG * 1.6;
       ctx.beginPath();
       ctx.moveTo(x, yNode);
       ctx.lineTo(x, yPair);
       ctx.stroke();
 
-      // Complementary anchor dot
       ctx.beginPath();
-      ctx.arc(x, yPair, 3.2 + absG * 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.36)`;
+      ctx.arc(x, yPair, 4.2 + absG * 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.42)`;
       ctx.fill();
 
-      // Soft ambient halo around sculpted node
-      const haloR = (isActive ? 34 : isHover ? 26 : 16) + absG * 10;
+      const haloR = (isActive ? 42 : isHover ? 34 : 22) + absG * 12;
       const halo = ctx.createRadialGradient(x, yNode, 2, x, yNode, haloR);
-      halo.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(isActive ? 0.36 : isHover ? 0.24 : 0.10 + absG * 0.14).toFixed(2)})`);
+      halo.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(isActive ? 0.4 : isHover ? 0.28 : 0.12 + absG * 0.16).toFixed(2)})`);
       halo.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(x, yNode, haloR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Interactive base-pair node core
-      const nodeR = isActive ? 9.5 : isHover ? 8.2 : 5.6 + absG * 2.2;
+      const nodeR = isActive ? 13 : isHover ? 11.5 : 8.5 + absG * 2.5;
       ctx.beginPath();
       ctx.arc(x, yNode, nodeR, 0, Math.PI * 2);
       ctx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
       ctx.fill();
 
-      // Crisp inner highlight pin
       ctx.beginPath();
       ctx.arc(x, yNode, nodeR * 0.36, 0, Math.PI * 2);
-      ctx.fillStyle = "#06090b";
+      ctx.fillStyle = "#0d1014";
       ctx.fill();
 
-      // Floating signed numeric readout near node when active/hovered/non-zero
-      if (isActive || isHover || absG > 0.02) {
+      if (isActive || isHover) {
         const val = this.target[i];
         const label = val > 0.005 ? `+${val.toFixed(2)}` : val.toFixed(2);
-        const yText = g >= 0 ? yNode - nodeR - 12 : yNode + nodeR + 18;
-        ctx.font = `${isActive || isHover ? 600 : 500} 11px ui-monospace, monospace`;
+        const yText = g >= 0 ? yNode - nodeR - 14 : yNode + nodeR + 24;
+        ctx.font = `600 15px "Space Grotesk", sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillStyle = isActive || isHover
-          ? "#eef2f0"
-          : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.82)`;
+        ctx.fillStyle = "#f3f5f4";
         ctx.fillText(label, x, yText);
       }
-
-      // Clean index label along bottom floor
-      ctx.font = "500 10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = isActive || isHover ? "#eef2f0" : "rgba(154, 167, 163, 0.42)";
-      ctx.fillText(`0${i + 1}`, x, h - 14);
     }
   }
 }
 
-// ---------------------------------------------------------------------------
-// Gallery, Catalog Overlay & Genome Chamber
-// ---------------------------------------------------------------------------
 function renderLabGallery() {
   const grid = $("lab-specimen-grid");
-  const totalLabel = $("lab-count-label");
+  const topAddBtn = $("btn-open-add");
   if (!grid) return;
 
-  totalLabel.textContent = `${labUnits.length} ${labUnits.length === 1 ? "SPECIMEN" : "SPECIMENS"}`;
+  const hasCapacity = labCatalog.some((f) => (labCounts[f.id] || 0) < maxPerFighter);
+  if (topAddBtn) topAddBtn.classList.toggle("hidden", !hasCapacity);
 
   const unitCards = labUnits
     .map(
@@ -580,33 +565,26 @@ function renderLabGallery() {
           <img class="specimen-img" src="${portraitUrl(u.fighter_id)}" alt="${escHtml(u.name)}" draggable="false" />
         </div>
         ${renderMicroStrandSvg(u.dna)}
-        <div class="specimen-caption">
-          <span class="specimen-name">${escHtml(u.name)}</span>
-          <span class="specimen-sub">${escHtml(u.fighter.name)} · ${escHtml(u.dna_code.slice(4, 15))}</span>
-        </div>
+        <span class="specimen-name">${escHtml(u.name)}</span>
       </button>
     `
     )
     .join("");
 
-  const hasCapacity = labCatalog.some((f) => (labCounts[f.id] || 0) < maxPerFighter);
   const addPlate = hasCapacity
     ? `
-      <button class="specimen-plate add-plate" id="plate-add-unit" type="button">
+      <button class="specimen-plate add-plate" id="plate-add-unit" type="button" aria-label="Add">
         <div class="specimen-light"></div>
-        <div class="add-crosshair"></div>
-        <div class="specimen-caption">
-          <span class="specimen-name">Add Specimen</span>
-          <span class="specimen-sub">Zero DNA · Max ${maxPerFighter} / type</span>
-        </div>
+        <div class="add-orb">${getIcon("plus")}</div>
       </button>
     `
     : "";
 
+  grid.classList.toggle("empty", labUnits.length === 0);
   grid.innerHTML = unitCards + addPlate;
 
   grid.querySelectorAll(".specimen-plate").forEach((el) => {
-    attachMagnetic3D(el, { maxTilt: 10.5, maxPull: 9, hoverScale: 1.03 });
+    attachMagnetic3D(el, { maxTilt: 11.5, maxPull: 10, hoverScale: 1.035 });
   });
 
   grid.querySelectorAll("[data-unit-id]").forEach((btn) => {
@@ -627,6 +605,9 @@ function renderCatalogOverlay() {
     .map((f) => {
       const cnt = labCounts[f.id] || 0;
       const full = cnt >= maxPerFighter;
+      const dots = Array.from({ length: maxPerFighter }, (_, i) =>
+        `<span class="slot-dot ${i < cnt ? "used" : ""}"></span>`
+      ).join("");
       return `
         <button class="specimen-plate catalog-plate ${full ? "full" : ""}" data-add-fid="${escHtml(f.id)}" type="button" ${full ? "disabled" : ""}>
           <div class="specimen-light"></div>
@@ -634,18 +615,15 @@ function renderCatalogOverlay() {
           <div class="specimen-figure">
             <img class="specimen-img" src="${portraitUrl(f.id)}" alt="${escHtml(f.name)}" draggable="false" />
           </div>
-          <div class="specimen-caption">
-            <span class="specimen-name">${escHtml(f.name)}</span>
-            <span class="specimen-sub">${escHtml(f.mass || "")}</span>
-            <span class="catalog-cap">${cnt} / ${maxPerFighter}</span>
-          </div>
+          <span class="specimen-name">${escHtml(f.name)}</span>
+          <div class="slot-dots" aria-label="${cnt} of ${maxPerFighter}">${dots}</div>
         </button>
       `;
     })
     .join("");
 
   grid.querySelectorAll(".catalog-plate").forEach((el) => {
-    attachMagnetic3D(el, { maxTilt: 11, maxPull: 8, hoverScale: 1.035 });
+    attachMagnetic3D(el, { maxTilt: 11.5, maxPull: 9, hoverScale: 1.04 });
     el.addEventListener("click", async () => {
       const fid = el.dataset.addFid;
       if (!fid || el.disabled) return;
@@ -658,7 +636,7 @@ function renderCatalogOverlay() {
         renderLabGallery();
         openChamber(res.unit.id);
       } catch (err) {
-        showLabToast(err.message || "Could not add specimen", true);
+        showLabToast(err.message || "Could not add", true);
         el.disabled = false;
       }
     });
@@ -678,16 +656,19 @@ function activeUnit() {
   return labUnits.find((u) => u.id === activeUnitId) || null;
 }
 
-function setSaveState(txt) {
-  const el = $("chamber-save-state");
-  if (el) el.textContent = txt;
+function setSaveDot(state) {
+  const dot = $("chamber-save-dot");
+  if (!dot) return;
+  dot.classList.toggle("saving", state === "saving");
+  dot.classList.toggle("error", state === "error");
+  dot.title = state === "saving" ? "Saving" : state === "error" ? "Error" : "Saved";
 }
 
 function scheduleUnitSave(immediate = false) {
   const u = activeUnit();
   if (!u) return;
   dirtyPending = true;
-  setSaveState("SAVING...");
+  setSaveDot("saving");
   clearTimeout(saveTimer);
 
   const commit = async () => {
@@ -698,12 +679,9 @@ function scheduleUnitSave(immediate = false) {
     try {
       const res = await labReq("PATCH", `/api/lab/units/${cur.id}`, payload);
       Object.assign(cur, res.unit);
-      if (activeUnitId === cur.id) {
-        $("btn-chamber-code").textContent = cur.dna_code;
-        setSaveState("SYNCED");
-      }
+      if (activeUnitId === cur.id) setSaveDot("saved");
     } catch (err) {
-      setSaveState("ERROR");
+      setSaveDot("error");
       showLabToast(err.message || "Save failed", true);
     }
   };
@@ -725,9 +703,8 @@ function openChamber(unitId) {
   $("chamber-portrait").src = portraitUrl(u.fighter_id);
   $("chamber-portrait").alt = u.name;
   $("chamber-name-input").value = u.name;
-  $("chamber-type-meta").textContent = `${u.fighter.name} · ${u.fighter.mass || ""}`;
-  $("btn-chamber-code").textContent = u.dna_code;
-  setSaveState("SYNCED");
+  updateChamberAura(u.dna);
+  setSaveDot("saved");
 
   if (!helixEditor) {
     helixEditor = new HelixEditor($("helix-editor-canvas"), (nextDna) => {
@@ -735,7 +712,7 @@ function openChamber(unitId) {
       if (!cur) return;
       cur.dna = nextDna;
       cur.dna_code = encodeDnaCode(cur.fighter_id, cur.dna);
-      $("btn-chamber-code").textContent = cur.dna_code;
+      updateChamberAura(cur.dna);
       scheduleUnitSave(false);
     });
   }
@@ -755,11 +732,21 @@ function closeChamber() {
 }
 
 export function initLab(icoFn) {
-  $("chamber-back-ico").innerHTML = icoFn("arrow-left");
+  getIcon = icoFn;
+  $("btn-open-add").innerHTML = icoFn("plus");
+  $("btn-chamber-back").innerHTML = icoFn("arrow-left");
+  $("btn-chamber-delete").innerHTML = icoFn("trash-2");
+  $("btn-chamber-code").innerHTML = icoFn("copy");
   $("btn-add-close").innerHTML = icoFn("x");
+  $("ico-helix-random").innerHTML = icoFn("dices");
+  $("ico-helix-mutate").innerHTML = icoFn("sparkles");
+  $("ico-helix-zero").innerHTML = icoFn("rotate-ccw");
 
-  attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 9, maxPull: 6, hoverScale: 1.02 });
+  attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 10, maxPull: 8, hoverScale: 1.025 });
 
+  $("lab-brand-home").addEventListener("click", () => {
+    if (activeUnitId !== null) closeChamber();
+  });
   $("btn-open-add").addEventListener("click", openAddOverlay);
   $("btn-add-close").addEventListener("click", closeAddOverlay);
   $("add-overlay").addEventListener("click", (e) => {
@@ -783,7 +770,7 @@ export function initLab(icoFn) {
     if (!u) return;
     try {
       await navigator.clipboard.writeText(u.dna_code);
-      showLabToast(`Copied ${u.dna_code}`);
+      showLabToast("DNA copied");
     } catch (_) {
       showLabToast(u.dna_code);
     }
@@ -795,7 +782,7 @@ export function initLab(icoFn) {
     const rnd = Array.from({ length: DNA_DIM }, () => clampGene(Math.random() * 2 - 1));
     u.dna = rnd;
     u.dna_code = encodeDnaCode(u.fighter_id, rnd);
-    $("btn-chamber-code").textContent = u.dna_code;
+    updateChamberAura(rnd);
     helixEditor.setDna(rnd, false);
     scheduleUnitSave(false);
   });
@@ -806,7 +793,7 @@ export function initLab(icoFn) {
     const mut = u.dna.map((v) => clampGene(v + (Math.random() * 2 - 1) * 0.28));
     u.dna = mut;
     u.dna_code = encodeDnaCode(u.fighter_id, mut);
-    $("btn-chamber-code").textContent = u.dna_code;
+    updateChamberAura(mut);
     helixEditor.setDna(mut, false);
     scheduleUnitSave(false);
   });
@@ -817,7 +804,7 @@ export function initLab(icoFn) {
     const z = new Array(DNA_DIM).fill(0);
     u.dna = z;
     u.dna_code = encodeDnaCode(u.fighter_id, z);
-    $("btn-chamber-code").textContent = u.dna_code;
+    updateChamberAura(z);
     helixEditor.setDna(z, false);
     scheduleUnitSave(false);
   });
@@ -836,7 +823,6 @@ export function initLab(icoFn) {
       $("dna-chamber").classList.add("hidden");
       $("lab-gallery-view").classList.remove("hidden");
       renderLabGallery();
-      showLabToast("Specimen removed");
     } catch (err) {
       showLabToast(err.message || "Delete failed", true);
     }
@@ -868,7 +854,7 @@ export async function enterLab() {
     maxPerFighter = data.max_per_fighter || 3;
     renderLabGallery();
   } catch (err) {
-    showLabToast(err.message || "Unable to load lab", true);
+    showLabToast(err.message || "Unable to load", true);
   }
 }
 
