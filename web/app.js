@@ -1066,7 +1066,7 @@ function onFrame(jsonStr) {
 // Wire UI Events & WASM Bridge
 // ---------------------------------------------------------------------------
 function wireUI() {
-  $("btn-logout").innerHTML = ico("log-out");
+  $("btn-logout").innerHTML = `${ico("log-out")}<span>Sign Out</span>`;
   $("btn-ranks-refresh").innerHTML = ico("refresh-cw");
   $("ctrl-back").innerHTML = ico("arrow-left");
   $("ctrl-replay").innerHTML = ico("rotate-ccw");

@@ -75,22 +75,12 @@
   </div>
 
   <div id="lab-stage" class="lab-stage hidden">
-    <header class="lab-bar">
-      <button id="lab-brand-home" class="lab-brand" type="button">
-        <span class="brand-dot"></span>
-        <span class="brand-word">Table Royale</span>
-      </button>
-      <div class="lab-bar-right">
-        <button id="btn-open-add" class="circle-btn accent" type="button" title="Add" aria-label="Add"></button>
-        <button id="user-pill" class="user-chip" type="button" title="Accounts">
-          <span id="user-login" class="user-login"></span>
-          <span id="user-admin-tag" class="admin-dot hidden" title="Admin"></span>
-          <span id="user-elo" class="hidden"></span>
-          <span id="user-link-ico" class="user-link-ico"></span>
-        </button>
-        <button id="btn-logout" class="circle-btn" type="button" title="Sign out" aria-label="Sign out"></button>
-      </div>
-    </header>
+    <button id="user-pill" class="user-chip floating-user" type="button" title="Accounts">
+      <span id="user-login" class="user-login"></span>
+      <span id="user-admin-tag" class="admin-dot hidden" title="Admin"></span>
+      <span id="user-elo" class="hidden"></span>
+      <span id="user-link-ico" class="user-link-ico"></span>
+    </button>
 
     <div id="lab-toast" class="lab-toast hidden" role="status"></div>
 
@@ -103,7 +93,6 @@
         <button id="btn-chamber-back" class="circle-btn" type="button" title="Back" aria-label="Back"></button>
         <input id="chamber-name-input" class="chamber-name-input" type="text" maxlength="28" spellcheck="false" aria-label="Name" />
         <div class="chamber-top-right">
-          <span id="chamber-save-dot" class="save-dot" title="Saved" aria-label="Saved"></span>
           <button id="btn-chamber-delete" class="circle-btn danger" type="button" title="Delete" aria-label="Delete"></button>
         </div>
       </div>
@@ -133,7 +122,10 @@
               <span id="ico-helix-zero"></span>
               <span>Zero</span>
             </button>
+            <span class="dock-sep" aria-hidden="true"></span>
             <button id="btn-chamber-code" class="dock-icon-btn" type="button" title="Copy DNA" aria-label="Copy DNA"></button>
+            <button id="btn-chamber-paste" class="dock-icon-btn" type="button" title="Paste DNA (Ctrl+V)" aria-label="Paste DNA"></button>
+            <input id="chamber-paste-input" class="dock-paste-input hidden" type="text" placeholder="Paste DNA..." spellcheck="false" aria-label="Paste DNA code" />
           </div>
         </div>
       </div>
@@ -157,6 +149,7 @@
         </div>
         <div id="account-modal-msg" class="auth-error hidden"></div>
         <div id="account-providers-list" class="account-providers-list"></div>
+        <button id="btn-logout" class="logout-btn" type="button"></button>
       </div>
     </div>
   </div>

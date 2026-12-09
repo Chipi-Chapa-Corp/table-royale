@@ -30,6 +30,36 @@ function encodeDnaCode(fid, dna) {
   return `DNA-${hex.slice(0, 2)}-${hex.slice(2, 6)}-${hex.slice(6, 10)}-${hex.slice(10, 14)}-${hex.slice(14, 18)}`;
 }
 
+function parseDnaString(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+
+  const hex = s.replace(/^dna[-:\s]*/i, "").replace(/[^0-9a-f]/gi, "");
+  if (hex.length === 18 || hex.length === 16) {
+    const start = hex.length === 18 ? 2 : 0;
+    const out = [];
+    for (let i = 0; i < DNA_DIM; i++) {
+      const byte = parseInt(hex.slice(start + i * 2, start + i * 2 + 2), 16);
+      if (Number.isNaN(byte)) return null;
+      out.push(clampGene(byte / 127.5 - 1));
+    }
+    return out;
+  }
+
+  try {
+    const parsed = JSON.parse(s);
+    if (Array.isArray(parsed) && parsed.length === DNA_DIM && parsed.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      return parsed.map(clampGene);
+    }
+  } catch (_) {}
+
+  const parts = s.split(/[\s,;]+/).filter(Boolean).map(Number);
+  if (parts.length === DNA_DIM && parts.every(Number.isFinite)) {
+    return parts.map(clampGene);
+  }
+  return null;
+}
+
 async function labReq(method, path, body = null) {
   const opts = {
     method,
@@ -549,11 +579,9 @@ class HelixEditor {
 
 function renderLabGallery() {
   const grid = $("lab-specimen-grid");
-  const topAddBtn = $("btn-open-add");
   if (!grid) return;
 
   const hasCapacity = labCatalog.some((f) => (labCounts[f.id] || 0) < maxPerFighter);
-  if (topAddBtn) topAddBtn.classList.toggle("hidden", !hasCapacity);
 
   const unitCards = labUnits
     .map(
@@ -656,19 +684,10 @@ function activeUnit() {
   return labUnits.find((u) => u.id === activeUnitId) || null;
 }
 
-function setSaveDot(state) {
-  const dot = $("chamber-save-dot");
-  if (!dot) return;
-  dot.classList.toggle("saving", state === "saving");
-  dot.classList.toggle("error", state === "error");
-  dot.title = state === "saving" ? "Saving" : state === "error" ? "Error" : "Saved";
-}
-
 function scheduleUnitSave(immediate = false) {
   const u = activeUnit();
   if (!u) return;
   dirtyPending = true;
-  setSaveDot("saving");
   clearTimeout(saveTimer);
 
   const commit = async () => {
@@ -679,9 +698,7 @@ function scheduleUnitSave(immediate = false) {
     try {
       const res = await labReq("PATCH", `/api/lab/units/${cur.id}`, payload);
       Object.assign(cur, res.unit);
-      if (activeUnitId === cur.id) setSaveDot("saved");
     } catch (err) {
-      setSaveDot("error");
       showLabToast(err.message || "Save failed", true);
     }
   };
@@ -693,18 +710,42 @@ function scheduleUnitSave(immediate = false) {
   }
 }
 
+function applyDnaToActive(dna, animate = true) {
+  const u = activeUnit();
+  if (!u || !helixEditor) return false;
+  u.dna = dna.slice();
+  u.dna_code = encodeDnaCode(u.fighter_id, u.dna);
+  updateChamberAura(u.dna);
+  helixEditor.setDna(u.dna, !animate);
+  scheduleUnitSave(false);
+  return true;
+}
+
+function applyPastedDna(raw) {
+  const parsed = parseDnaString(raw);
+  if (!parsed) {
+    showLabToast("Invalid DNA", true);
+    return false;
+  }
+  applyDnaToActive(parsed, true);
+  showLabToast("DNA pasted");
+  return true;
+}
+
 function openChamber(unitId) {
   const u = labUnits.find((x) => x.id === unitId);
   if (!u) return;
   activeUnitId = u.id;
+  $("user-pill").classList.add("hidden");
   $("lab-gallery-view").classList.add("hidden");
   $("dna-chamber").classList.remove("hidden");
+  $("chamber-paste-input").classList.add("hidden");
+  $("chamber-paste-input").value = "";
 
   $("chamber-portrait").src = portraitUrl(u.fighter_id);
   $("chamber-portrait").alt = u.name;
   $("chamber-name-input").value = u.name;
   updateChamberAura(u.dna);
-  setSaveDot("saved");
 
   if (!helixEditor) {
     helixEditor = new HelixEditor($("helix-editor-canvas"), (nextDna) => {
@@ -726,17 +767,19 @@ function closeChamber() {
   }
   activeUnitId = null;
   if (helixEditor) helixEditor.stop();
+  $("chamber-paste-input").classList.add("hidden");
   $("dna-chamber").classList.add("hidden");
   $("lab-gallery-view").classList.remove("hidden");
+  $("user-pill").classList.remove("hidden");
   renderLabGallery();
 }
 
 export function initLab(icoFn) {
   getIcon = icoFn;
-  $("btn-open-add").innerHTML = icoFn("plus");
   $("btn-chamber-back").innerHTML = icoFn("arrow-left");
   $("btn-chamber-delete").innerHTML = icoFn("trash-2");
   $("btn-chamber-code").innerHTML = icoFn("copy");
+  $("btn-chamber-paste").innerHTML = icoFn("clipboard-paste");
   $("btn-add-close").innerHTML = icoFn("x");
   $("ico-helix-random").innerHTML = icoFn("dices");
   $("ico-helix-mutate").innerHTML = icoFn("sparkles");
@@ -744,10 +787,6 @@ export function initLab(icoFn) {
 
   attachMagnetic3D($("chamber-specimen-visual"), { maxTilt: 10, maxPull: 8, hoverScale: 1.025 });
 
-  $("lab-brand-home").addEventListener("click", () => {
-    if (activeUnitId !== null) closeChamber();
-  });
-  $("btn-open-add").addEventListener("click", openAddOverlay);
   $("btn-add-close").addEventListener("click", closeAddOverlay);
   $("add-overlay").addEventListener("click", (e) => {
     if (e.target === $("add-overlay")) closeAddOverlay();
@@ -776,37 +815,79 @@ export function initLab(icoFn) {
     }
   });
 
+  const pasteInput = $("chamber-paste-input");
+  const openPasteInput = () => {
+    pasteInput.value = "";
+    pasteInput.classList.remove("hidden");
+    pasteInput.focus();
+  };
+
+  $("btn-chamber-paste").addEventListener("click", async () => {
+    if (!activeUnit()) return;
+    if (!pasteInput.classList.contains("hidden")) {
+      pasteInput.classList.add("hidden");
+      return;
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+        const txt = await navigator.clipboard.readText();
+        if (txt && txt.trim()) {
+          applyPastedDna(txt);
+          return;
+        }
+      }
+    } catch (_) {}
+    openPasteInput();
+  });
+
+  pasteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (applyPastedDna(pasteInput.value)) {
+        pasteInput.classList.add("hidden");
+      }
+    } else if (e.key === "Escape") {
+      pasteInput.classList.add("hidden");
+    }
+  });
+
+  pasteInput.addEventListener("paste", (e) => {
+    const txt = e.clipboardData?.getData("text");
+    if (!txt) return;
+    e.preventDefault();
+    if (applyPastedDna(txt)) {
+      pasteInput.classList.add("hidden");
+    } else {
+      pasteInput.value = txt;
+    }
+  });
+
+  pasteInput.addEventListener("blur", () => {
+    if (!pasteInput.value.trim()) pasteInput.classList.add("hidden");
+  });
+
+  window.addEventListener("paste", (e) => {
+    if (activeUnitId === null) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    const txt = e.clipboardData?.getData("text");
+    if (!txt) return;
+    e.preventDefault();
+    applyPastedDna(txt);
+  });
+
   $("btn-helix-random").addEventListener("click", () => {
-    const u = activeUnit();
-    if (!u || !helixEditor) return;
-    const rnd = Array.from({ length: DNA_DIM }, () => clampGene(Math.random() * 2 - 1));
-    u.dna = rnd;
-    u.dna_code = encodeDnaCode(u.fighter_id, rnd);
-    updateChamberAura(rnd);
-    helixEditor.setDna(rnd, false);
-    scheduleUnitSave(false);
+    applyDnaToActive(Array.from({ length: DNA_DIM }, () => clampGene(Math.random() * 2 - 1)));
   });
 
   $("btn-helix-mutate").addEventListener("click", () => {
     const u = activeUnit();
-    if (!u || !helixEditor) return;
-    const mut = u.dna.map((v) => clampGene(v + (Math.random() * 2 - 1) * 0.28));
-    u.dna = mut;
-    u.dna_code = encodeDnaCode(u.fighter_id, mut);
-    updateChamberAura(mut);
-    helixEditor.setDna(mut, false);
-    scheduleUnitSave(false);
+    if (!u) return;
+    applyDnaToActive(u.dna.map((v) => clampGene(v + (Math.random() * 2 - 1) * 0.28)));
   });
 
   $("btn-helix-zero").addEventListener("click", () => {
-    const u = activeUnit();
-    if (!u || !helixEditor) return;
-    const z = new Array(DNA_DIM).fill(0);
-    u.dna = z;
-    u.dna_code = encodeDnaCode(u.fighter_id, z);
-    updateChamberAura(z);
-    helixEditor.setDna(z, false);
-    scheduleUnitSave(false);
+    applyDnaToActive(new Array(DNA_DIM).fill(0));
   });
 
   $("btn-chamber-delete").addEventListener("click", async () => {
@@ -822,6 +903,7 @@ export function initLab(icoFn) {
       if (helixEditor) helixEditor.stop();
       $("dna-chamber").classList.add("hidden");
       $("lab-gallery-view").classList.remove("hidden");
+      $("user-pill").classList.remove("hidden");
       renderLabGallery();
     } catch (err) {
       showLabToast(err.message || "Delete failed", true);
@@ -832,6 +914,8 @@ export function initLab(icoFn) {
     if (e.key !== "Escape") return;
     if (!$("add-overlay").classList.contains("hidden")) {
       closeAddOverlay();
+    } else if (!pasteInput.classList.contains("hidden")) {
+      pasteInput.classList.add("hidden");
     } else if (!$("dna-chamber").classList.contains("hidden")) {
       closeChamber();
     }
@@ -840,6 +924,7 @@ export function initLab(icoFn) {
 
 export async function enterLab() {
   $("lab-stage").classList.remove("hidden");
+  $("user-pill").classList.remove("hidden");
   $("dna-chamber").classList.add("hidden");
   $("add-overlay").classList.add("hidden");
   $("lab-gallery-view").classList.remove("hidden");

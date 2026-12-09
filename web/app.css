@@ -330,42 +330,15 @@ button:disabled {
   flex-direction: column;
 }
 
-.lab-bar {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 22px clamp(20px, 4vw, 56px);
-  background: linear-gradient(180deg, rgba(13, 16, 20, 0.88) 0%, rgba(13, 16, 20, 0.42) 72%, transparent 100%);
-  backdrop-filter: blur(14px);
-}
-
-.lab-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-word {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-
-.lab-bar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .user-chip {
   height: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  background: var(--surface);
+  background: rgba(24, 29, 38, 0.82);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 12px 28px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -375,8 +348,15 @@ button:disabled {
   transition: background 0.18s ease, transform 0.16s ease;
 }
 
+.floating-user {
+  position: fixed;
+  top: 20px;
+  right: clamp(20px, 3vw, 36px);
+  z-index: 30;
+}
+
 .user-chip:hover {
-  background: var(--surface-hover);
+  background: rgba(34, 41, 52, 0.92);
   transform: translateY(-1px);
 }
 
@@ -418,8 +398,14 @@ button:disabled {
 .lab-gallery-view {
   width: min(1360px, 100%);
   margin: 0 auto;
-  padding: 24px clamp(20px, 4vw, 56px) 96px;
+  padding: 36px clamp(20px, 4vw, 56px) 84px;
   flex: 1;
+}
+
+@media (max-width: 1520px) {
+  .lab-gallery-view {
+    padding-top: 76px;
+  }
 }
 
 .specimen-grid {
@@ -606,7 +592,7 @@ button:disabled {
 .dna-chamber {
   width: min(1360px, 100%);
   margin: 0 auto;
-  padding: 8px clamp(20px, 4vw, 56px) 52px;
+  padding: 28px clamp(20px, 4vw, 56px) 52px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -645,26 +631,6 @@ button:disabled {
 .chamber-name-input:hover,
 .chamber-name-input:focus {
   background: var(--surface);
-}
-
-.save-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--sage);
-  opacity: 0.75;
-  transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
-}
-
-.save-dot.saving {
-  background: var(--amber);
-  opacity: 1;
-  transform: scale(1.25);
-}
-
-.save-dot.error {
-  background: var(--coral);
-  opacity: 1;
 }
 
 .chamber-body {
@@ -742,6 +708,8 @@ button:disabled {
 .chamber-dock {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 6px;
   border-radius: 999px;
@@ -795,6 +763,49 @@ button:disabled {
 .dock-icon-btn:hover {
   background: var(--surface-hover);
   color: var(--ink);
+}
+
+.dock-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dock-paste-input {
+  width: 210px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+}
+
+.dock-paste-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.logout-btn {
+  width: 100%;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--coral-dim);
+  color: var(--coral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.logout-btn:hover {
+  background: var(--coral);
+  color: #160c0a;
 }
 
 .overlay-sheet {
