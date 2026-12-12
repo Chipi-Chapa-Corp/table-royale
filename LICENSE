@@ -1,0 +1,60 @@
+# Table Royale Strict Noncommercial Share-Alike License
+
+Copyright (c) 2026 Artem Prokop (ExposedCat)
+Original Repository: https://github.com/Chipi-Chapa-Corp/table-royale
+
+## 1. Definitions
+
+- **Licensor** means Artem Prokop (ExposedCat) and any authorized copyright holders of the Software.
+- **Software** means the source code, object code, scripts, game client, configuration, assets, documentation, and any portion, file, module, or snippet thereof contained in this repository.
+- **Derivative Work** means any modification, fork, adaptation, translation, compilation, integration, or new product (including any game, bot, application, API, web service, or browser extension) that contains, incorporates, or is built using any part of the Software.
+- **Commercial Use** means any direct or indirect use intended for or directed toward commercial advantage, monetary compensation, or business benefit, including without limitation:
+  - charging fees, subscriptions, paywalls, Telegram Stars, paid tiers, freemium limits, or paid access of any kind;
+  - pushing, displaying, injecting, forwarding, or facilitating advertisements, sponsored messages, promotional posts, affiliate or referral links, paid partnerships, or mandatory channel/group subscription gates ("subscribe to use") through the Software or through any related bot, channel, website, or extension;
+  - collecting, selling, licensing, or brokering user data, traffic, or analytics;
+  - using the Software within or to promote, attract users to, bundle with, or support any commercial product, paid service, client deliverable, or business operation.
+
+## 2. Strict Prohibition on Commercial Use
+
+Using **any piece** of the Software to build, operate, integrate into, or support a commercial or monetized product or service is **strictly prohibited**.
+
+Unless you strictly and continuously satisfy every condition in Section 3, **no license or right of any kind is granted to you**. All rights are reserved, and not a single portion of the Software may be copied, modified, executed, hosted, or distributed.
+
+## 3. Permitted Uses and Mandatory Conditions
+
+Subject to strict, continuous compliance with all terms of this License, the Licensor grants you a revocable, non-exclusive, non-transferable, non-sublicensable license to copy, modify, execute, host, and distribute the Software **solely** under one of the following scopes:
+
+### (a) Strictly Personal Use
+
+You may use and modify the Software privately for strictly personal, non-commercial purposes solely for yourself, without offering it to the public or any third party as a product or service.
+
+### (b) 100% Free, Ad-Free, Non-Commercial Use
+
+You may use, modify, host, operate, or distribute the Software or a Derivative Work for others **only if ALL of the following conditions are satisfied at all times**:
+
+1. **100% Free to Use**: Your product, bot, extension, or service remains completely free to use for all users, with zero paywalls, paid features, paid tiers, or fee-gated access.
+2. **Zero Ads and Zero Monetization**: You do not push any advertisements, sponsorships, promotional inserts, forced channel/group subscriptions, referral monetization, or monetization by any other means, directly or indirectly.
+3. **Required Notice of Original Work**: You must keep this `LICENSE` file and copyright notice intact in all copies and forks, and include a prominent notice stating that **Table Royale (https://github.com/Chipi-Chapa-Corp/table-royale)** is the original work — both in source/repository documentation and, for any hosted game, bot, service, or browser extension, in a user-visible location (such as the game credits, an about page, or a service description).
+4. **Identical Commercialization Policy (Share-Alike)**: Every fork, modification, redistribution, and Derivative Work that incorporates any part of the Software must be licensed and operated under **this exact License**, enforcing the 100% identical prohibition on Commercial Use, ads, and monetization, the same original-work attribution notice, and this same Share-Alike obligation on all downstream recipients and operators. You may not relicense, sublicense, or weaken any restriction in this License.
+
+## 4. Network and Hosted Use
+
+Every prohibition and condition in this License applies equally to running or hosting the Software or a Derivative Work on a server and making its functionality available over a network (including as a multiplayer game, Telegram bot, API, web service, or browser extension), regardless of whether copies of the code are distributed to end users.
+
+## 5. No Trademark or Endorsement Rights
+
+Except for the factual attribution notice required by Section 3(b)(3), this License grants no rights to use the names, handles, logos, or branding of `Table Royale`, `Chipi-Chapa-Corp`, or `@ExposedCatDev`, and you may not impersonate or imply affiliation with or endorsement by the Licensor.
+
+## 6. Automatic Termination and Enforcement
+
+Any failure to comply with any term of this License — including any Commercial Use, advertisement or monetization insertion, omission of required attribution, or attempt to alter or weaken the noncommercial policy — **automatically and immediately terminates** all rights granted under this License without notice or cure period.
+
+Upon termination, you must immediately stop all use, hosting, operation, and distribution of the Software and any Derivative Work and destroy all copies. Any use outside this License constitutes copyright infringement and exposes the infringer to injunctive relief, damages, and legal action by the Licensor.
+
+## 7. Written Exceptions
+
+Any commercial use or exception to this License requires prior explicit written permission signed by the Licensor.
+
+## 8. No Warranty and Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
